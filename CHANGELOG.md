@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-29
+
+### Added
+
+- AI agent scaffolding
+- Bump go-httplib to v0.2.1 and go-logging to v0.3.1. (CLAUDE.md, AGENTS.md, .claude skill, .cursor rule).
+
 ## [0.2.0] - 2026-11-07
 
 ### Breaking
