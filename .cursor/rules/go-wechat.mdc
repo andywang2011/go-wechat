@@ -1,0 +1,16 @@
+---
+description: go-wechat 多子包 SDK 修改约定（Config 注入、httptest 钩子）
+globs:
+  - "go-wechat/**/*"
+---
+
+# go-wechat
+
+事实源 [CLAUDE.md](../../CLAUDE.md)；通用规范 [docs/GO_LIBS.md](../../../docs/GO_LIBS.md)；Tier-1 摘要 [go-opensource-libs.mdc](../../../.cursor/rules/go-opensource-libs.mdc)。
+
+- 多子包：`common` `login` `user` `qrcode` `subscribe` `lbs` `pay` `coupon`；子包 API 仅以该子包 `doc.go` 为准。
+- 依赖 `go-httplib`；`pay` 另用 `wechatpay-go`；`access_token` 缓存属于应用层 `AccessTokenProvider`。
+- 约束：Config/Provider 注入、无 viper/env/Fatal/单例、ctx 贯穿、非 2xx 先检状态码（`common.HTTPStatusError`）。
+- 构造：`NewClient` → API 或 `(API, error)`；测试用 `NewClientWithDoer` / pay 的 Gateway 注入。
+- 变更：子包 doc.go → example_test → CHANGELOG → 提醒打 tag；不碰应用 go.mod、不加 replace。
+- 测试：`go test ./...`；httptest + non2xx 用例；导出标识符英文 godoc。

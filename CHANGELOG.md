@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-29
+
+### Added
+
+- AI agent scaffolding (CLAUDE.md, AGENTS.md, .claude skill, .cursor rule).
+
 ## [0.2.0] - 2026-11-07
 
 ### Breaking
