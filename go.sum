@@ -1,9 +1,9 @@
 github.com/agiledragon/gomonkey v2.0.2+incompatible h1:eXKi9/piiC3cjJD1658mEE2o3NjkJ5vDLgYjCQu0Xlw=
 github.com/agiledragon/gomonkey v2.0.2+incompatible/go.mod h1:2NGfXu1a80LLr2cmWXGBDaHEjb1idR6+FVlX5T3D9hw=
-github.com/andywang2011/go-httplib v0.2.0 h1:tMCS4vMwBEDGpdZ+1gSRGnen13WCHlTyTozbczbBxaw=
-github.com/andywang2011/go-httplib v0.2.0/go.mod h1:LScH+EhA/h8XEQqQ6NMfy90isIQP4oul5kVMLNLkk/8=
-github.com/andywang2011/go-logging v0.2.0 h1:4YzSmwBcQWkLaGm+sFEpPxuOzvEdQ2CqRLruorTlgqs=
-github.com/andywang2011/go-logging v0.2.0/go.mod h1:E6DBNkq8TcjXHSefzB7OLz5kcWe9Vr2zR8/tcdtOHiw=
+github.com/andywang2011/go-httplib v0.2.1 h1:2G2hl22hzWMHhJrNgJyG4a3lNnAfjXrqM6PVnFhVyHw=
+github.com/andywang2011/go-httplib v0.2.1/go.mod h1:uJqQg4piPyU9lHNV94G/wG98omDHD/EeLSua//K4HVg=
+github.com/andywang2011/go-logging v0.3.1 h1:z3v/tCRIBjr2olgBXffpqu5+d6oWhY1Degw14Gj71PQ=
+github.com/andywang2011/go-logging v0.3.1/go.mod h1:E6DBNkq8TcjXHSefzB7OLz5kcWe9Vr2zR8/tcdtOHiw=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
