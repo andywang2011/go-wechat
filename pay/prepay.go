@@ -31,6 +31,10 @@ func (r PrepayRequest) Validate(cfg Config) error {
 		if r.Scene == nil || strings.TrimSpace(r.Scene.Type) == "" {
 			return fmt.Errorf("pay: h5 scene type is required for %s", r.Channel)
 		}
+		ip := strings.TrimSpace(r.Scene.ClientIP)
+		if ip == "" || ip == "127.0.0.1" || ip == "::1" {
+			return fmt.Errorf("pay: h5 scene client_ip is required (real client IP, not loopback)")
+		}
 	case ChannelNative, ChannelAPP:
 		// base fields only
 	}
@@ -97,6 +101,10 @@ func (r PrepayRequest) validateCombine(cfg Config) error {
 	case ChannelCombineH5:
 		if r.Scene == nil || strings.TrimSpace(r.Scene.Type) == "" {
 			return fmt.Errorf("pay: h5 scene type is required for %s", r.Channel)
+		}
+		ip := strings.TrimSpace(r.Scene.ClientIP)
+		if ip == "" || ip == "127.0.0.1" || ip == "::1" {
+			return fmt.Errorf("pay: h5 scene client_ip is required (real client IP, not loopback)")
 		}
 	}
 	if resolveAppID(r.Base, cfg) == "" {

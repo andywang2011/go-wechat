@@ -58,6 +58,9 @@ type H5SceneInfo struct {
 	BundleID string
 	// PackageName is the Android package name for Android type.
 	PackageName string
+	// ClientIP is the payer's real client IP (required by WeChat Pay H5).
+	// Must not be a placeholder such as 127.0.0.1.
+	ClientIP string
 }
 
 // SubOrder is one sub-order in a combine payment.

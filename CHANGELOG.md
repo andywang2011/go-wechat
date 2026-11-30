@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-30
+
+
+### Security / Breaking
+
+- H5 / combine-H5 prepay require a real `H5SceneInfo.ClientIP` (loopback `127.0.0.1` / `::1` rejected).
+
+
 ## [0.2.1] - 2026-11-29
 
 ### Added
