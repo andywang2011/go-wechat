@@ -4,6 +4,9 @@
 
 ### Security
 
+- `pay.ParseNotify` reads at most `MaxNotifyBodyBytes` (1 MiB) of the notification body before verification and returns `ErrNotifyBodyTooLarge` above that. Previously the whole body was buffered before the SDK checked the signature.
+- Verification errors from `ParseNotify` no longer include the SDK's dump of the whole `*http.Request` (headers, including signature and serial).
+
 - `login`, `user` and `coupon` clients return `*common.APIError` when the response carries a non-zero `errcode`, and no longer populate `openid`, `session_key`, phone number or card fields in that case. Previously such responses returned a nil error. Callers that read `resp.Errcode` after a nil error must handle the error instead.
 
 - `common.FetchAccessToken` builds its query with `url.Values`, so a secret containing `&` or `=` can no longer split into extra parameters. Transport errors no longer embed the request URL (appid and secret).
