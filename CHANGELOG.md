@@ -4,6 +4,8 @@
 
 ### Security
 
+- `login`, `user` and `coupon` clients return `*common.APIError` when the response carries a non-zero `errcode`, and no longer populate `openid`, `session_key`, phone number or card fields in that case. Previously such responses returned a nil error. Callers that read `resp.Errcode` after a nil error must handle the error instead.
+
 - `common.FetchAccessToken` builds its query with `url.Values`, so a secret containing `&` or `=` can no longer split into extra parameters. Transport errors no longer embed the request URL (appid and secret).
 
 ## [0.2.2] - 2026-11-30
