@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Security
+
+- `common.FetchAccessToken` builds its query with `url.Values`, so a secret containing `&` or `=` can no longer split into extra parameters. Transport errors no longer embed the request URL (appid and secret).
+
 ## [0.2.2] - 2026-11-30
 
 
