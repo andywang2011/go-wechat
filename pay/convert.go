@@ -2,7 +2,6 @@ package pay
 
 import (
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/wechatpay-apiv3/wechatpay-go/core"
@@ -149,9 +148,9 @@ func buildH5Prepay(req PrepayRequest, cfg Config) (h5.PrepayRequest, error) {
 		out.GoodsTag = core.String(req.Base.GoodsTag)
 	}
 	if req.Scene != nil {
-		clientIP := strings.TrimSpace(req.Scene.ClientIP)
-		if clientIP == "" || clientIP == "127.0.0.1" || clientIP == "::1" {
-			return h5.PrepayRequest{}, fmt.Errorf("pay: h5 scene client_ip is required (real client IP, not loopback)")
+		clientIP, err := payerIP(req.Scene.ClientIP)
+		if err != nil {
+			return h5.PrepayRequest{}, err
 		}
 		out.SceneInfo = &h5.SceneInfo{
 			PayerClientIp: core.String(clientIP),

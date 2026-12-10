@@ -4,6 +4,7 @@
 
 ### Security
 
+- H5 `client_ip` must parse and must not be loopback or unspecified in any form (SEC-008).
 - `pay.ParseNotify` reads at most `MaxNotifyBodyBytes` (1 MiB) of the notification body before verification and returns `ErrNotifyBodyTooLarge` above that. Previously the whole body was buffered before the SDK checked the signature.
 - Verification errors from `ParseNotify` no longer include the SDK's dump of the whole `*http.Request` (headers, including signature and serial).
 

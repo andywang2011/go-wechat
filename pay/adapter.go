@@ -6,7 +6,6 @@ import (
 	"io"
 	"net/http"
 	neturl "net/url"
-	"strings"
 
 	"github.com/andywang2011/go-wechat/common"
 	"github.com/wechatpay-apiv3/wechatpay-go/core"
@@ -219,9 +218,9 @@ func buildCombineBody(req PrepayRequest, cfg Config) (combinePrepayBody, error) 
 		if req.Scene == nil || req.Scene.Type == "" {
 			return combinePrepayBody{}, fmt.Errorf("pay: h5 scene is required for combine h5")
 		}
-		clientIP := strings.TrimSpace(req.Scene.ClientIP)
-		if clientIP == "" || clientIP == "127.0.0.1" || clientIP == "::1" {
-			return combinePrepayBody{}, fmt.Errorf("pay: h5 scene client_ip is required (real client IP, not loopback)")
+		clientIP, err := payerIP(req.Scene.ClientIP)
+		if err != nil {
+			return combinePrepayBody{}, err
 		}
 		body.SceneInfo = &combineSceneInfo{
 			PayerClientIP: clientIP,
