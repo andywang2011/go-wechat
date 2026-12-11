@@ -7,7 +7,7 @@ Subpackages: `common` (access_token fetch), `coupon` (reserved), `lbs` (geocodin
 ## Install
 
 ```bash
-go get github.com/andywang2011/go-wechat@v0.1.0
+go get github.com/andywang2011/go-wechat@latest
 ```
 
 ## Quick start
