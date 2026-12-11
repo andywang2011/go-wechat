@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -91,5 +92,57 @@ func TestAppCredential_HostOrDefault(t *testing.T) {
 	}
 	if (AppCredential{Host: "https://custom"}).HostOrDefault() != "https://custom" {
 		t.Error("expected custom host")
+	}
+}
+
+func TestFetchAccessToken_EncodesSecret(t *testing.T) {
+	var gotSecret, gotAppID string
+	var gotKeys []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		gotSecret = q.Get("secret")
+		gotAppID = q.Get("appid")
+		for k := range q {
+			gotKeys = append(gotKeys, k)
+		}
+		_ = json.NewEncoder(w).Encode(AccessTokenResult{AccessToken: "tok", ExpiresIn: 7200})
+	}))
+	defer server.Close()
+
+	_, err := FetchAccessToken(context.Background(), AppCredential{
+		Host: server.URL, AppID: "wx id", Secret: "a&inject=1",
+	}, server.Client())
+	if err != nil {
+		t.Fatalf("FetchAccessToken: %v", err)
+	}
+	if gotSecret != "a&inject=1" {
+		t.Errorf("secret = %q, want %q", gotSecret, "a&inject=1")
+	}
+	if gotAppID != "wx id" {
+		t.Errorf("appid = %q, want %q", gotAppID, "wx id")
+	}
+	for _, k := range gotKeys {
+		if k == "inject" {
+			t.Errorf("secret leaked into an extra query parameter %q", k)
+		}
+	}
+}
+
+func TestFetchAccessToken_TransportErrorOmitsURL(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	client := server.Client()
+	host := server.URL
+	server.Close() // connection refused -> *url.Error carrying the full URL
+
+	_, err := FetchAccessToken(context.Background(), AppCredential{
+		Host: host, AppID: "wxappid", Secret: "topsecret",
+	}, client)
+	if err == nil {
+		t.Fatal("expected transport error")
+	}
+	for _, leak := range []string{"topsecret", "secret=", "wxappid"} {
+		if strings.Contains(err.Error(), leak) {
+			t.Errorf("error leaks %q: %v", leak, err)
+		}
 	}
 }

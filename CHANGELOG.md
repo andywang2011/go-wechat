@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- `pay` is now its own module, `github.com/andywang2011/go-wechat/pay`, so login-only users no longer pull in the WeChat Pay SDK. The import path is unchanged; add `require github.com/andywang2011/go-wechat/pay` and tag it as `pay/vX.Y.Z` after the root module.
+
+### Fixed
+
+- LBS geocoding returns an error for a non-zero `status` (P2 B82).
+- Package documentation no longer calls `pay` and `coupon` reserved (P2 B141).
+
+### Documentation
+
+- `pay`: public key mode is the recommended and example mode; the lifetime of the auto-certificate downloader is documented.
+
+### Security
+
+- H5 `client_ip` must parse and must not be loopback or unspecified in any form (SEC-008).
+- `pay.ParseNotify` reads at most `MaxNotifyBodyBytes` (1 MiB) of the notification body before verification and returns `ErrNotifyBodyTooLarge` above that. Previously the whole body was buffered before the SDK checked the signature.
+- Verification errors from `ParseNotify` no longer include the SDK's dump of the whole `*http.Request` (headers, including signature and serial).
+
+- `login`, `user` and `coupon` clients return `*common.APIError` when the response carries a non-zero `errcode`, and no longer populate `openid`, `session_key`, phone number or card fields in that case. Previously such responses returned a nil error. Callers that read `resp.Errcode` after a nil error must handle the error instead.
+
+- `common.FetchAccessToken` builds its query with `url.Values`, so a secret containing `&` or `=` can no longer split into extra parameters. Transport errors no longer embed the request URL (appid and secret).
+
 ## [0.2.2] - 2026-11-30
 
 

@@ -25,6 +25,10 @@ func ExampleNewClient() {
 		MchPrivateKeyPEM: "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----",
 		APIv3Key:         "12345678901234567890123456789012",
 		DefaultAppID:     "wx_appid",
+		// Public key mode starts no background goroutine; see the package documentation.
+		AuthMode:              pay.AuthModePublicKey,
+		WechatPayPublicKeyID:  "PUB_KEY_ID_0000000000",
+		WechatPayPublicKeyPEM: "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----",
 	}
 	_, err := pay.NewClient(cfg)
 	if err != nil {

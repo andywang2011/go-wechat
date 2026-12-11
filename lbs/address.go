@@ -81,5 +81,8 @@ func (c *Client) AddressToLocation(ctx context.Context, req AddressToLocationReq
 	if err := c.doRequest(ctx, req, &result); err != nil {
 		return nil, err
 	}
+	if err := statusError(result.Status, result.Message); err != nil {
+		return nil, err
+	}
 	return &result, nil
 }

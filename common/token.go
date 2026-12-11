@@ -3,8 +3,10 @@ package common
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 )
 
 const (
@@ -42,15 +44,17 @@ func FetchAccessToken(ctx context.Context, cred AppCredential, client *http.Clie
 		return nil, fmt.Errorf("common: http client is required")
 	}
 	host := cred.HostOrDefault()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet,
-		fmt.Sprintf("%s%s?grant_type=client_credential&appid=%s&secret=%s",
-			host, AccessTokenPath, cred.AppID, cred.Secret), nil)
+	q := url.Values{}
+	q.Set("grant_type", "client_credential")
+	q.Set("appid", cred.AppID)
+	q.Set("secret", cred.Secret)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, host+AccessTokenPath+"?"+q.Encode(), nil)
 	if err != nil {
-		return nil, err
+		return nil, stripURLError(err)
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, stripURLError(err)
 	}
 	defer resp.Body.Close()
 
@@ -69,6 +73,16 @@ func FetchAccessToken(ctx context.Context, cred AppCredential, client *http.Clie
 		return nil, fmt.Errorf("common: access_token empty")
 	}
 	return &body, nil
+}
+
+// stripURLError removes the request URL (which carries appid and secret in its
+// query) from errors returned by net/http. The underlying cause is kept.
+func stripURLError(err error) error {
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		return fmt.Errorf("common: token request %s failed: %w", ue.Op, ue.Err)
+	}
+	return err
 }
 
 // CacheTTL derives cache duration from expires_in with a safety margin.

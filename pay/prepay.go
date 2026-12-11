@@ -2,6 +2,7 @@ package pay
 
 import (
 	"fmt"
+	"net"
 	"strings"
 	"time"
 )
@@ -31,9 +32,8 @@ func (r PrepayRequest) Validate(cfg Config) error {
 		if r.Scene == nil || strings.TrimSpace(r.Scene.Type) == "" {
 			return fmt.Errorf("pay: h5 scene type is required for %s", r.Channel)
 		}
-		ip := strings.TrimSpace(r.Scene.ClientIP)
-		if ip == "" || ip == "127.0.0.1" || ip == "::1" {
-			return fmt.Errorf("pay: h5 scene client_ip is required (real client IP, not loopback)")
+		if _, err := payerIP(r.Scene.ClientIP); err != nil {
+			return err
 		}
 	case ChannelNative, ChannelAPP:
 		// base fields only
@@ -102,13 +102,23 @@ func (r PrepayRequest) validateCombine(cfg Config) error {
 		if r.Scene == nil || strings.TrimSpace(r.Scene.Type) == "" {
 			return fmt.Errorf("pay: h5 scene type is required for %s", r.Channel)
 		}
-		ip := strings.TrimSpace(r.Scene.ClientIP)
-		if ip == "" || ip == "127.0.0.1" || ip == "::1" {
-			return fmt.Errorf("pay: h5 scene client_ip is required (real client IP, not loopback)")
+		if _, err := payerIP(r.Scene.ClientIP); err != nil {
+			return err
 		}
 	}
 	if resolveAppID(r.Base, cfg) == "" {
 		return fmt.Errorf("pay: app_id is required")
 	}
 	return nil
+}
+
+// payerIP returns the trimmed client IP; WeChat Pay H5 needs the payer's real
+// address, so loopback and unspecified forms are refused.
+func payerIP(raw string) (string, error) {
+	s := strings.TrimSpace(raw)
+	ip := net.ParseIP(s)
+	if ip == nil || ip.IsLoopback() || ip.IsUnspecified() {
+		return "", fmt.Errorf("pay: h5 scene client_ip is required (real client IP, not loopback)")
+	}
+	return s, nil
 }

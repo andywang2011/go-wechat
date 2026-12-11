@@ -93,3 +93,11 @@ func encodeQuery(params map[string]string) string {
 	}
 	return v.Encode()
 }
+
+// statusError turns a non-zero Tencent LBS status into an error.
+func statusError(status int, message string) error {
+	if status == 0 {
+		return nil
+	}
+	return fmt.Errorf("lbs: status %d: %s", status, message)
+}

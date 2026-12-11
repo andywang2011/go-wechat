@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -81,7 +82,11 @@ func (c *Client) doAndDecode(req *http.Request, result interface{}) error {
 	if err != nil {
 		return fmt.Errorf("user: read body: %w", err)
 	}
-	if err := json.Unmarshal(b, result); err != nil {
+	if err := common.DecodeResponse(b, result); err != nil {
+		var ae *common.APIError
+		if errors.As(err, &ae) {
+			return err
+		}
 		return fmt.Errorf("user: unmarshal response: %w", err)
 	}
 	return nil
