@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- LBS geocoding returns an error for a non-zero `status` (P2 B82).
+- Package documentation no longer calls `pay` and `coupon` reserved (P2 B141).
+
 ### Documentation
 
 - `pay`: public key mode is the recommended and example mode; the lifetime of the auto-certificate downloader is documented.
