@@ -14,6 +14,6 @@
 //   - user: WeChat Mini Program user info (phone number, etc.)
 //   - qrcode: Mini Program QR code, URL Scheme, URL Link, Short Link
 //   - subscribe: subscribe message and shared mini program config provider
-//   - pay: WeChat Pay v3 (prepay, callbacks, refunds)
+//   - pay: WeChat Pay v3 (prepay, callbacks, refunds), a separate module
 //   - coupon: WeChat coupons and cards
 package wechat

@@ -2,7 +2,7 @@
 
 Tencent WeChat product SDKs for Go (multi-package module).
 
-Subpackages: `common` (access_token fetch), `coupon` (reserved), `lbs` (geocoding), `login` (mini program login), `miniprogram` (shared config via `subscribe`), `pay` (WeChat Pay API v3), `qrcode` (codes and links), `subscribe` (subscribe messages), `user` (user info).
+Subpackages: `common` (access_token fetch), `coupon` (reserved), `lbs` (geocoding), `login` (mini program login), `miniprogram` (shared config via `subscribe`), `pay` (WeChat Pay API v3, a separate module: `go get github.com/andywang2011/go-wechat/pay`), `qrcode` (codes and links), `subscribe` (subscribe messages), `user` (user info).
 
 ## Install
 

@@ -22,6 +22,11 @@ jobs:
         run: go vet ./...
       - name: Test with race
         run: go test -race -count=1 -cover ./...
+      - name: pay module
+        run: |
+          go work init . ./pay
+          (cd pay && go vet ./... && go test -race -count=1 ./...)
+          rm go.work go.work.sum 2>/dev/null || true
       - name: staticcheck
         uses: dominikh/staticcheck-action@v1.3.1
         with:
