@@ -22,6 +22,10 @@ type Client struct {
 }
 
 // NewClient builds a production client from Config.
+//
+// With AuthModeAutoCert the SDK downloads platform certificates through a
+// process-wide manager that lives until the process exits; there is nothing to
+// close. Use AuthModePublicKey when the lifetime has to be controlled.
 func NewClient(cfg Config) (API, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
