@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Changed (breaking)
 
 - `pay` is now its own module, `github.com/andywang2011/go-wechat/pay`, so login-only users no longer pull in the WeChat Pay SDK. The import path is unchanged; add `require github.com/andywang2011/go-wechat/pay` and tag it as `pay/vX.Y.Z` after the root module.
