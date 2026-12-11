@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Documentation
+
+- `pay`: public key mode is the recommended and example mode; the lifetime of the auto-certificate downloader is documented.
+
 ### Security
 
 - H5 `client_ip` must parse and must not be loopback or unspecified in any form (SEC-008).
