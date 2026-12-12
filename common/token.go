@@ -12,7 +12,7 @@ import (
 const (
 	// AccessTokenPath GET /cgi-bin/token — shared by mini program, official account, etc.
 	// Doc: https://developers.weixin.qq.com/miniprogram/dev/server/API/mp-access-token/api_getaccesstoken.html
-	AccessTokenPath = "/cgi-bin/token"
+	AccessTokenPath = "/cgi-bin/token" //nolint:gosec // G101: an API path, not a credential
 )
 
 // AccessTokenProvider returns access_token by appkey.

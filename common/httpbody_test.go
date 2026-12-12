@@ -69,7 +69,7 @@ func (badBody) Read([]byte) (int, error) { return 0, errors.New("read boom") }
 func (badBody) Close() error             { return nil }
 
 func TestReadBody_ReadErrorAndNil(t *testing.T) {
-	if _, err := ReadBody(&http.Response{StatusCode: 200, Body: badBody{}}, 10); err == nil {
+	if _, err := ReadBody(&http.Response{StatusCode: http.StatusOK, Body: badBody{}}, 10); err == nil {
 		t.Fatal("expected read error")
 	}
 	if _, err := ReadBody(nil, 10); err == nil {
@@ -85,7 +85,7 @@ func TestFetchAccessToken_Non2xx(t *testing.T) {
 	defer server.Close()
 	_, err := FetchAccessToken(context.Background(), AppCredential{Host: server.URL, AppID: "wx", Secret: "s"}, server.Client())
 	var se *HTTPStatusError
-	if !errors.As(err, &se) || se.StatusCode != 500 {
+	if !errors.As(err, &se) || se.StatusCode != http.StatusInternalServerError {
 		t.Fatalf("err = %v", err)
 	}
 }

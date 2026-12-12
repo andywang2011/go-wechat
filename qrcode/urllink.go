@@ -2,6 +2,7 @@ package qrcode
 
 import "context"
 
+// GenerateURLLink creates a mini program URL link (POST /wxa/generate_urllink).
 func (c *Client) GenerateURLLink(ctx context.Context, appkey, accessToken string, req GenerateURLLinkReq) (*GenerateURLLinkResp, error) {
 	body := map[string]interface{}{}
 	if req.Path != "" {
@@ -27,12 +28,13 @@ func (c *Client) GenerateURLLink(ctx context.Context, appkey, accessToken string
 	if err != nil {
 		return nil, err
 	}
-	if err := resp.RespErr.error(); err != nil {
+	if err := resp.error(); err != nil {
 		return nil, err
 	}
 	return &resp, nil
 }
 
+// QueryURLLink queries a mini program URL link (POST /wxa/query_urllink).
 func (c *Client) QueryURLLink(ctx context.Context, appkey, accessToken string, req QueryURLLinkReq) (*QueryURLLinkResp, error) {
 	var resp QueryURLLinkResp
 	err := c.postJSON(ctx, appkey, accessToken, PathQueryURLLink, map[string]string{
@@ -41,7 +43,7 @@ func (c *Client) QueryURLLink(ctx context.Context, appkey, accessToken string, r
 	if err != nil {
 		return nil, err
 	}
-	if err := resp.RespErr.error(); err != nil {
+	if err := resp.error(); err != nil {
 		return nil, err
 	}
 	return &resp, nil

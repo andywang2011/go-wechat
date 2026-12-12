@@ -55,6 +55,7 @@ func (r AddressToLocationReq) queryParams() map[string]string {
 	return params
 }
 
+// AddressToLocationResp is the response of the address-to-coordinates geocoder.
 type AddressToLocationResp struct {
 	Status    int          `json:"status"`
 	Message   string       `json:"message"`
@@ -62,10 +63,12 @@ type AddressToLocationResp struct {
 	Result    ResultDetail `json:"result"`
 }
 
+// ResultDetail holds the geocoding result.
 type ResultDetail struct {
 	Location GeoDetail `json:"location"`
 }
 
+// GeoDetail is a longitude/latitude pair.
 type GeoDetail struct {
 	Lng float64 `json:"lng"`
 	Lat float64 `json:"lat"`

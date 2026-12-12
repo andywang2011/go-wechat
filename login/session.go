@@ -19,9 +19,12 @@ const (
 	// Doc: https://developers.weixin.qq.com/miniprogram/dev/server/API/user-login/api_resetusersessionkey.html
 	ResetSessionPath = "/wxa/resetusersessionkey"
 
-	SystemError      = -1
+	// SystemError is WeChat's "system busy, retry later" errcode.
+	SystemError = -1
+	// InvalidCodeError is returned when the login code is invalid.
 	InvalidCodeError = 40029
-	CodeUsedError    = 40163
+	// CodeUsedError is returned when the login code was already used.
+	CodeUsedError = 40163
 )
 
 // Jscode2sessionResp is the code2Session response.

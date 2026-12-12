@@ -2,6 +2,7 @@ package qrcode
 
 import "context"
 
+// GetWxaCode returns a mini program code image with a limited number of codes (POST /wxa/getwxacode).
 func (c *Client) GetWxaCode(ctx context.Context, appkey, accessToken string, req GetWxaCodeReq) (*ImageResult, error) {
 	body := map[string]interface{}{
 		"path": req.Path,
@@ -21,6 +22,7 @@ func (c *Client) GetWxaCode(ctx context.Context, appkey, accessToken string, req
 	return c.postImage(ctx, appkey, accessToken, PathGetWxaCode, body)
 }
 
+// GetWxaCodeUnlimit returns a mini program code image for an unlimited number of scenes (POST /wxa/getwxacodeunlimit).
 func (c *Client) GetWxaCodeUnlimit(ctx context.Context, appkey, accessToken string, req GetWxaCodeUnlimitReq) (*ImageResult, error) {
 	body := map[string]interface{}{
 		"scene": req.Scene,
@@ -49,6 +51,7 @@ func (c *Client) GetWxaCodeUnlimit(ctx context.Context, appkey, accessToken stri
 	return c.postImage(ctx, appkey, accessToken, PathGetWxaCodeUnlimit, body)
 }
 
+// CreateWxaQRCode returns a mini program QR code image (POST /cgi-bin/wxaapp/createwxaqrcode).
 func (c *Client) CreateWxaQRCode(ctx context.Context, appkey, accessToken string, req CreateWxaQRCodeReq) (*ImageResult, error) {
 	body := map[string]interface{}{
 		"path": req.Path,

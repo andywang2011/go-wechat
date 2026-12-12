@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -46,7 +47,7 @@ func (c *countingReader) Read(p []byte) (int, error) {
 func TestParseNotify_OversizeBodyRejectedBeforeSDK(t *testing.T) {
 	c := notifyClientForTest(t)
 	body := &countingReader{r: bytes.NewReader(make([]byte, 2<<20))}
-	req := httptest.NewRequest("POST", "/notify", io.NopCloser(body))
+	req := httptest.NewRequest(http.MethodPost, "/notify", io.NopCloser(body))
 
 	_, err := c.ParseNotify(context.Background(), req, &struct{}{})
 	if !errors.Is(err, ErrNotifyBodyTooLarge) {
@@ -59,7 +60,7 @@ func TestParseNotify_OversizeBodyRejectedBeforeSDK(t *testing.T) {
 
 func TestParseNotify_BodyAtLimitIsNotRejectedAsTooLarge(t *testing.T) {
 	c := notifyClientForTest(t)
-	req := httptest.NewRequest("POST", "/notify", bytes.NewReader(make([]byte, MaxNotifyBodyBytes)))
+	req := httptest.NewRequest(http.MethodPost, "/notify", bytes.NewReader(make([]byte, MaxNotifyBodyBytes)))
 
 	_, err := c.ParseNotify(context.Background(), req, &struct{}{})
 	if err == nil {
@@ -74,7 +75,7 @@ func TestParseNotify_BodyAtLimitIsNotRejectedAsTooLarge(t *testing.T) {
 // reach the caller.
 func TestParseNotify_ErrorDoesNotDumpRequest(t *testing.T) {
 	c := notifyClientForTest(t)
-	req := httptest.NewRequest("POST", "/notify", strings.NewReader(`{"id":"1"}`))
+	req := httptest.NewRequest(http.MethodPost, "/notify", strings.NewReader(`{"id":"1"}`))
 	req.Header.Set("Wechatpay-Serial", "serial")
 	req.Header.Set("Wechatpay-Timestamp", "1")
 	req.Header.Set("Wechatpay-Nonce", "n")

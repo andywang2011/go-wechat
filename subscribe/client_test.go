@@ -23,7 +23,7 @@ func TestClient_SendSubscript_Success(t *testing.T) {
 	cfg := MapConfigProvider{"app1": {Host: server.URL, AppID: "wx", Secret: "s"}}
 	api := NewClient(cfg)
 	resp, err := api.SendSubscript(context.Background(), "app1", "token",
-		&SendSubscriptReq{Touser: "openid", TemplateID: "tpl", Data: map[string]SubscribeDataItem{"k": {Value: "v"}}})
+		&SendSubscriptReq{Touser: "openid", TemplateID: "tpl", Data: map[string]DataItem{"k": {Value: "v"}}})
 	if err != nil {
 		t.Fatalf("SendSubscript: %v", err)
 	}

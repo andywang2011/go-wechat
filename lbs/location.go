@@ -7,9 +7,12 @@ import (
 	"strconv"
 )
 
+// Tencent Location Service status codes for exhausted key quotas.
 const (
+	// KeySecondCountLimit means the key exceeded its per-second request limit.
 	KeySecondCountLimit = 120
-	KeyDayCountLimit    = 121
+	// KeyDayCountLimit means the key exceeded its daily request limit.
+	KeyDayCountLimit = 121
 )
 
 // LocationToAddressReq reverse geocoding request (coordinates → text address).
@@ -78,6 +81,7 @@ func formatLocation(lat, lng float64) string {
 	return fmt.Sprintf("%v,%v", lat, lng)
 }
 
+// LocationToAddressResp is the response of the coordinates-to-address reverse geocoder.
 type LocationToAddressResp struct {
 	Status    int    `json:"status"`
 	Message   string `json:"message"`

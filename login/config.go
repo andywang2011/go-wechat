@@ -28,6 +28,7 @@ type ConfigProvider interface {
 // MapConfigProvider is a static map for tests or simple setups.
 type MapConfigProvider map[string]Config
 
+// GetConfig returns the Config registered for appkey.
 func (m MapConfigProvider) GetConfig(appkey string) (Config, error) {
 	if appkey == "" {
 		return Config{}, errors.New("login: appkey is required")

@@ -2,6 +2,7 @@ package qrcode
 
 import "context"
 
+// GenShortLink turns a mini program page link into a short link (POST /wxa/genwxashortlink).
 func (c *Client) GenShortLink(ctx context.Context, appkey, accessToken string, req GenShortLinkReq) (*GenShortLinkResp, error) {
 	body := map[string]interface{}{
 		"page_url": req.PageURL,
@@ -17,7 +18,7 @@ func (c *Client) GenShortLink(ctx context.Context, appkey, accessToken string, r
 	if err != nil {
 		return nil, err
 	}
-	if err := resp.RespErr.error(); err != nil {
+	if err := resp.error(); err != nil {
 		return nil, err
 	}
 	return &resp, nil

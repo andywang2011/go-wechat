@@ -80,6 +80,7 @@ func NewClientWithGateway(cfg Config, gw paymentGateway, notifyHandler *notify.H
 	return &Client{cfg: cfg, gw: gw, notify: notifyHandler}
 }
 
+// Prepay creates a prepay order and returns the data the client needs to start payment.
 func (c *Client) Prepay(ctx context.Context, req PrepayRequest) (*PrepayResponse, error) {
 	if err := req.Validate(c.cfg); err != nil {
 		return nil, err
@@ -87,6 +88,7 @@ func (c *Client) Prepay(ctx context.Context, req PrepayRequest) (*PrepayResponse
 	return c.gw.prepay(ctx, req, c.cfg)
 }
 
+// QueryOrder queries an order.
 func (c *Client) QueryOrder(ctx context.Context, req QueryOrderRequest) (*Transaction, error) {
 	if err := req.validate(); err != nil {
 		return nil, err
@@ -94,6 +96,7 @@ func (c *Client) QueryOrder(ctx context.Context, req QueryOrderRequest) (*Transa
 	return c.gw.queryOrder(ctx, req, c.cfg)
 }
 
+// CloseOrder closes an unpaid order.
 func (c *Client) CloseOrder(ctx context.Context, req CloseOrderRequest) error {
 	if err := req.validate(); err != nil {
 		return err
@@ -101,6 +104,7 @@ func (c *Client) CloseOrder(ctx context.Context, req CloseOrderRequest) error {
 	return c.gw.closeOrder(ctx, req, c.cfg)
 }
 
+// Refund requests a refund for a paid order.
 func (c *Client) Refund(ctx context.Context, req RefundRequest) (*RefundResult, error) {
 	if err := req.validate(); err != nil {
 		return nil, err
@@ -108,6 +112,7 @@ func (c *Client) Refund(ctx context.Context, req RefundRequest) (*RefundResult, 
 	return c.gw.refund(ctx, req, c.cfg)
 }
 
+// QueryRefund queries the status of a refund.
 func (c *Client) QueryRefund(ctx context.Context, req QueryRefundRequest) (*RefundResult, error) {
 	if err := req.validate(); err != nil {
 		return nil, err

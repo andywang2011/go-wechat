@@ -6,8 +6,8 @@ const (
 	SendSubscriptPath = "/cgi-bin/message/subscribe/send"
 )
 
-// SubscribeDataItem is one template field value in a subscribe message.
-type SubscribeDataItem struct {
+// DataItem is one template field value in a subscribe message.
+type DataItem struct {
 	// Value is the rendered text for the template field.
 	Value string `json:"value"`
 }
@@ -21,7 +21,7 @@ type SendSubscriptReq struct {
 	// Page is the mini program page path opened after the user taps the message.
 	Page string `json:"page,omitempty"`
 	// Data maps template field names to rendered values.
-	Data map[string]SubscribeDataItem `json:"data"`
+	Data map[string]DataItem `json:"data"`
 	// MiniprogramState is developer, trial, or formal (default formal).
 	MiniprogramState string `json:"miniprogram_state,omitempty"`
 	// Lang is the language tag (default zh_CN).
