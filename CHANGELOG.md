@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-12
+
 ### Changed
 
 - `subscribe.SubscribeDataItem` is renamed `subscribe.DataItem` (the old name stuttered).
