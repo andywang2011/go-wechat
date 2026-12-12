@@ -72,7 +72,7 @@ func (c *Client) doRequest(ctx context.Context, lbs geocoderRequest, result inte
 
 	resp, err := c.doer.Do(req)
 	if err != nil {
-		return err
+		return common.StripURLError(err)
 	}
 	defer resp.Body.Close()
 

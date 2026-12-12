@@ -74,7 +74,7 @@ func (c *Client) post(ctx context.Context, appkey, accessToken, path string, dat
 func (c *Client) doAndDecode(req *http.Request, result interface{}) error {
 	resp, err := c.client.Do(req)
 	if err != nil {
-		return err
+		return common.StripURLError(err)
 	}
 	defer resp.Body.Close()
 

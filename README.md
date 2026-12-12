@@ -38,10 +38,7 @@ fmt.Println(resp.Openid)
 
 ## Examples
 
-```bash
-cd examples
-go run .
-```
+Runnable examples are in the `example_test.go` files (login code-to-session against a local mock server, and the pay module) and render on pkg.go.dev.
 
 ## License
 

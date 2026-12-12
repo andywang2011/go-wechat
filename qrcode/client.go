@@ -111,7 +111,7 @@ func (c *Client) postImage(ctx context.Context, appkey, accessToken, path string
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := c.client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, common.StripURLError(err)
 	}
 	defer resp.Body.Close()
 	data, err := common.ReadBody(resp, common.MaxImageResponseBytes)
@@ -139,7 +139,7 @@ func isJSONResponse(contentType string, data []byte) bool {
 func (c *Client) doAndDecodeJSON(req *http.Request, result interface{}) error {
 	resp, err := c.client.Do(req)
 	if err != nil {
-		return err
+		return common.StripURLError(err)
 	}
 	defer resp.Body.Close()
 	b, err := common.ReadBody(resp, common.MaxResponseBytes)

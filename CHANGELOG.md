@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-12
+
+### Security
+
+- HTTP failures from `login`, `user`, `qrcode`, `subscribe`, `coupon` and `lbs` no longer carry the request URL. `net/http` prints the URL, and these URLs contain `access_token`, the app `secret` or the map key, so a logged error leaked them. Errors now go through the new `common.StripURLError`, which keeps the operation and cause.
+
+### Added
+
+- `common.StripURLError` (exported; was private in `common`).
+
+### Removed
+
+- The nested `examples` module, `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md`.
+
+### Changed
+
+- `go` directive raised to 1.27.5 (root and `pay`); a test that carried a review id was renamed.
+
 ## [0.3.0] - 2026-12-11
 
 ### Changed (breaking)

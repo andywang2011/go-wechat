@@ -50,11 +50,11 @@ func FetchAccessToken(ctx context.Context, cred AppCredential, client *http.Clie
 	q.Set("secret", cred.Secret)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, host+AccessTokenPath+"?"+q.Encode(), nil)
 	if err != nil {
-		return nil, stripURLError(err)
+		return nil, StripURLError(err)
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, stripURLError(err)
+		return nil, StripURLError(err)
 	}
 	defer resp.Body.Close()
 
@@ -75,12 +75,13 @@ func FetchAccessToken(ctx context.Context, cred AppCredential, client *http.Clie
 	return &body, nil
 }
 
-// stripURLError removes the request URL (which carries appid and secret in its
-// query) from errors returned by net/http. The underlying cause is kept.
-func stripURLError(err error) error {
+// StripURLError removes the request URL from errors returned by net/http. The
+// URL carries secrets in its query (appid/secret, access_token, API keys), and
+// *url.Error prints it. The operation and underlying cause are kept.
+func StripURLError(err error) error {
 	var ue *url.Error
 	if errors.As(err, &ue) {
-		return fmt.Errorf("common: token request %s failed: %w", ue.Op, ue.Err)
+		return fmt.Errorf("wechat: request %s failed: %w", ue.Op, ue.Err)
 	}
 	return err
 }
