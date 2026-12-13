@@ -1,6 +1,7 @@
 package pay
 
 import (
+	"context"
 	"fmt"
 	"net"
 	"strings"
@@ -121,4 +122,12 @@ func payerIP(raw string) (string, error) {
 		return "", fmt.Errorf("pay: h5 scene client_ip is required (real client IP, not loopback)")
 	}
 	return s, nil
+}
+
+// Prepay creates a prepay order and returns the data the client needs to start payment.
+func (c *Client) Prepay(ctx context.Context, req PrepayRequest) (*PrepayResponse, error) {
+	if err := req.Validate(c.cfg); err != nil {
+		return nil, err
+	}
+	return c.gw.prepay(ctx, req, c.cfg)
 }

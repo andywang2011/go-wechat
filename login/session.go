@@ -2,6 +2,7 @@ package login
 
 import (
 	"context"
+	"fmt"
 	"net/url"
 
 	"github.com/andywang2011/go-wechat/common"
@@ -113,4 +114,64 @@ func (c *Client) ResetSession(ctx context.Context, appkey, accessToken string, r
 		return nil, err
 	}
 	return &resp, nil
+}
+
+// CheckSessionReq identifies the user and proves possession of session_key via signature.
+type CheckSessionReq struct {
+	OpenID     string
+	SessionKey string // used to compute signature; not sent to WeChat
+	Signature  string // optional; computed from SessionKey when empty
+	SigMethod  string // optional; defaults to hmac_sha256
+}
+
+// ResetSessionReq has the same signature fields as CheckSessionReq.
+type ResetSessionReq struct {
+	OpenID     string
+	SessionKey string
+	Signature  string
+	SigMethod  string
+}
+
+func (r CheckSessionReq) signature() (sig, method string, err error) {
+	return sessionSig(r.OpenID, r.SessionKey, r.Signature, r.SigMethod)
+}
+
+func (r ResetSessionReq) signature() (sig, method string, err error) {
+	return sessionSig(r.OpenID, r.SessionKey, r.Signature, r.SigMethod)
+}
+
+func sessionSig(openid, sessionKey, signature, sigMethod string) (string, string, error) {
+	if openid == "" {
+		return "", "", fmt.Errorf("login: openid is required")
+	}
+	if sessionKey == "" && signature == "" {
+		return "", "", fmt.Errorf("login: session_key or signature is required")
+	}
+	sig := signature
+	if sig == "" {
+		sig = SessionSignature(sessionKey)
+	}
+	method := sigMethod
+	if method == "" {
+		method = sigMethodHMACSHA256
+	}
+	return sig, method, nil
+}
+
+func (c *Client) sessionGet(
+	ctx context.Context,
+	cfg Config,
+	accessToken, path string,
+	q url.Values,
+	result interface{},
+) error {
+	if accessToken == "" {
+		return fmt.Errorf("login: access_token is required")
+	}
+	host, err := common.ResolveHost(cfg.Host)
+	if err != nil {
+		return err
+	}
+	q.Set("access_token", accessToken)
+	return c.get(ctx, host+path+"?"+q.Encode(), result)
 }
