@@ -8,7 +8,22 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 )
+
+// NotifySummary is the outer notification envelope after verification.
+type NotifySummary struct {
+	// ID is the notification ID from WeChat Pay.
+	ID string
+	// CreateTime is when the notification was created.
+	CreateTime time.Time
+	// EventType is the event type (e.g. TRANSACTION.SUCCESS).
+	EventType string
+	// ResourceType is the encrypted resource type.
+	ResourceType string
+	// Summary is a short human-readable summary.
+	Summary string
+}
 
 // MaxNotifyBodyBytes caps the body of an incoming payment notification. Real
 // notifications are a few KiB; the limit is applied before any verification,

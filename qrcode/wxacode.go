@@ -1,6 +1,79 @@
 package qrcode
 
-import "context"
+import (
+	"context"
+)
+
+const (
+	// PathGetWxaCode POST /wxa/getwxacode — get Mini Program code (limited quantity)
+	PathGetWxaCode = "/wxa/getwxacode"
+
+	// PathGetWxaCodeUnlimit POST /wxa/getwxacodeunlimit — get unlimited Mini Program code
+	PathGetWxaCodeUnlimit = "/wxa/getwxacodeunlimit"
+
+	// PathCreateWxaQRCode POST /cgi-bin/wxaapp/createwxaqrcode — get Mini Program QR code
+	PathCreateWxaQRCode = "/cgi-bin/wxaapp/createwxaqrcode"
+)
+
+// ImageResult is a successful wxacode / QR image response (binary body).
+type ImageResult struct {
+	// ContentType is the HTTP Content-Type of the image bytes.
+	ContentType string
+	// Data is the raw image payload.
+	Data []byte
+}
+
+// LineColor for wxacode line color when auto_color is false.
+type LineColor struct {
+	// R is the red component (divided by 255 in the API).
+	R int `json:"r"`
+	// G is the green component.
+	G int `json:"g"`
+	// B is the blue component.
+	B int `json:"b"`
+}
+
+// GetWxaCodeReq requests a limited wxacode for a specific path.
+type GetWxaCodeReq struct {
+	// Path is the mini program page path (max length per WeChat docs).
+	Path string
+	// Width is the QR image width in pixels.
+	Width int
+	// AutoColor uses default line colors when true.
+	AutoColor bool
+	// LineColor sets custom RGB when AutoColor is false.
+	LineColor *LineColor
+	// IsHyaline renders a transparent background when true.
+	IsHyaline bool
+}
+
+// GetWxaCodeUnlimitReq requests unlimited wxacode (scene-based).
+type GetWxaCodeUnlimitReq struct {
+	// Scene is the scene parameter passed when scanning (max 32 chars).
+	Scene string
+	// Page is the target page; omit to use the homepage.
+	Page string
+	// CheckPath validates Page exists when true.
+	CheckPath bool
+	// EnvVersion is release, trial, or develop.
+	EnvVersion string
+	// Width is the QR image width in pixels.
+	Width int
+	// AutoColor uses default line colors when true.
+	AutoColor bool
+	// LineColor sets custom RGB when AutoColor is false.
+	LineColor *LineColor
+	// IsHyaline renders a transparent background when true.
+	IsHyaline bool
+}
+
+// CreateWxaQRCodeReq requests a legacy mini program QR code.
+type CreateWxaQRCodeReq struct {
+	// Path is the mini program page path.
+	Path string
+	// Width is the QR image width in pixels (default 430).
+	Width int
+}
 
 // GetWxaCode returns a mini program code image with a limited number of codes (POST /wxa/getwxacode).
 func (c *Client) GetWxaCode(ctx context.Context, appkey, accessToken string, req GetWxaCodeReq) (*ImageResult, error) {
