@@ -39,7 +39,7 @@ type Config struct {
 	// WechatPayPublicKeyPEM is required when AuthMode is AuthModePublicKey.
 	WechatPayPublicKeyPEM string
 
-	// Timeout is the HTTP client timeout for Pay API calls.
+	// Timeout is the HTTP client timeout for Pay API calls; defaults to 10s when zero.
 	Timeout time.Duration
 }
 

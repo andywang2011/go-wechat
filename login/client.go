@@ -8,7 +8,6 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/andywang2011/go-httplib"
 	"github.com/andywang2011/go-wechat/common"
 )
 
@@ -33,23 +32,16 @@ type Client struct {
 }
 
 // NewClient creates a login API client.
-func NewClient(config ConfigProvider) API {
+func NewClient(config ConfigProvider, opts ...common.ClientOption) API {
 	return &Client{
 		config: config,
-		client: httplib.NewClient(httplib.WithTimeout(3 * time.Second)),
+		client: common.NewHTTPClient(3*time.Second, opts...),
 	}
 }
 
 // NewClientWithDoer injects HTTP doer for tests.
 func NewClientWithDoer(config ConfigProvider, d doer) API {
 	return &Client{config: config, client: d}
-}
-
-func (c *Client) host(cfg Config) string {
-	if cfg.Host != "" {
-		return cfg.Host
-	}
-	return DefaultHost
 }
 
 func (c *Client) get(ctx context.Context, rawURL string, result interface{}) error {
@@ -82,10 +74,7 @@ func (c *Client) doAndDecode(req *http.Request, result interface{}) error {
 }
 
 // RespErr is the common WeChat API error envelope.
-type RespErr struct {
-	Errcode int    `json:"errcode,omitempty"`
-	Errmsg  string `json:"errmsg,omitempty"`
-}
+type RespErr = common.RespErr
 
 // CheckSessionReq identifies the user and proves possession of session_key via signature.
 type CheckSessionReq struct {
@@ -139,6 +128,10 @@ func (c *Client) sessionGet(
 	if accessToken == "" {
 		return fmt.Errorf("login: access_token is required")
 	}
+	host, err := common.ResolveHost(cfg.Host)
+	if err != nil {
+		return err
+	}
 	q.Set("access_token", accessToken)
-	return c.get(ctx, c.host(cfg)+path+"?"+q.Encode(), result)
+	return c.get(ctx, host+path+"?"+q.Encode(), result)
 }

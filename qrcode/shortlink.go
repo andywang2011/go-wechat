@@ -18,8 +18,5 @@ func (c *Client) GenShortLink(ctx context.Context, appkey, accessToken string, r
 	if err != nil {
 		return nil, err
 	}
-	if err := resp.error(); err != nil {
-		return nil, err
-	}
 	return &resp, nil
 }

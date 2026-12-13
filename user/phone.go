@@ -24,7 +24,9 @@ type PhoneInfo struct {
 // GetUserPhoneNumber obtains the user's phone number from the dynamic code (requires access_token).
 func (c *Client) GetUserPhoneNumber(ctx context.Context, appkey, accessToken, code string) (*GetUserPhoneNumberResp, error) {
 	var resp GetUserPhoneNumberResp
-	err := c.post(ctx, appkey, accessToken, GetUserPhoneNumberPath,
-		map[string]string{"code": code}, &resp)
-	return &resp, err
+	if err := c.post(ctx, appkey, accessToken, GetUserPhoneNumberPath,
+		map[string]string{"code": code}, &resp); err != nil {
+		return nil, err
+	}
+	return &resp, nil
 }

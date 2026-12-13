@@ -4,13 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
 	"slices"
 	"time"
 
-	"github.com/andywang2011/go-httplib"
 	"github.com/andywang2011/go-wechat/common"
 )
 
@@ -31,23 +31,16 @@ type Client struct {
 }
 
 // NewClient creates a subscribe message API client.
-func NewClient(config ConfigProvider) API {
+func NewClient(config ConfigProvider, opts ...common.ClientOption) API {
 	return &Client{
 		config: config,
-		client: httplib.NewClient(httplib.WithTimeout(3 * time.Second)),
+		client: common.NewHTTPClient(3*time.Second, opts...),
 	}
 }
 
 // NewClientWithDoer injects HTTP doer for tests.
 func NewClientWithDoer(config ConfigProvider, d doer) API {
 	return &Client{config: config, client: d}
-}
-
-func (c *Client) host(cfg Config) string {
-	if cfg.Host != "" {
-		return cfg.Host
-	}
-	return DefaultHost
 }
 
 func (c *Client) post(ctx context.Context, appkey, accessToken, path string, data, result interface{}) error {
@@ -64,8 +57,12 @@ func (c *Client) post(ctx context.Context, appkey, accessToken, path string, dat
 		return fmt.Errorf("subscribe: marshal request: %w", err)
 	}
 
+	host, err := common.ResolveHost(cfg.Host)
+	if err != nil {
+		return err
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost,
-		c.host(cfg)+path+"?access_token="+url.QueryEscape(accessToken), bytes.NewReader(b))
+		host+path+"?access_token="+url.QueryEscape(accessToken), bytes.NewReader(b))
 	if err != nil {
 		return err
 	}
@@ -84,17 +81,18 @@ func (c *Client) doAndDecode(req *http.Request, result interface{}) error {
 	if err != nil {
 		return fmt.Errorf("subscribe: read body: %w", err)
 	}
-	if err := json.Unmarshal(b, result); err != nil {
+	if err := common.DecodeResponse(b, result); err != nil {
+		var ae *common.APIError
+		if errors.As(err, &ae) {
+			return err
+		}
 		return fmt.Errorf("subscribe: unmarshal response: %w", err)
 	}
 	return nil
 }
 
 // RespErr is the common WeChat API error envelope.
-type RespErr struct {
-	Errcode int    `json:"errcode,omitempty"`
-	Errmsg  string `json:"errmsg,omitempty"`
-}
+type RespErr = common.RespErr
 
 func (c *Client) checkSubscribeWhitelist(cfg Config, openid string) error {
 	if len(cfg.SubscribeWhitelist) == 0 {
@@ -121,9 +119,6 @@ func (c *Client) SendSubscript(ctx context.Context, appkey, accessToken string, 
 	var resp SendSubscriptResp
 	if err := c.post(ctx, appkey, accessToken, SendSubscriptPath, req, &resp); err != nil {
 		return nil, err
-	}
-	if resp.Errcode != 0 {
-		return &resp, fmt.Errorf("subscribe: subscribe send error: %d %s", resp.Errcode, resp.Errmsg)
 	}
 	return &resp, nil
 }

@@ -78,8 +78,13 @@ func TestCacheTTL(t *testing.T) {
 	if CacheTTL(7200) != 7080 {
 		t.Errorf("CacheTTL(7200) = %d", CacheTTL(7200))
 	}
-	if CacheTTL(60) != 1800 {
-		t.Errorf("CacheTTL(60) = %d", CacheTTL(60))
+	for _, in := range []int{1, 60, 120, 240, 241, 7200} {
+		if got := CacheTTL(in); got < 1 || got >= in && in > 1 {
+			t.Errorf("CacheTTL(%d) = %d, must be < lifetime", in, got)
+		}
+	}
+	if CacheTTL(60) != 30 || CacheTTL(0) != 300 {
+		t.Errorf("CacheTTL(60)=%d CacheTTL(0)=%d", CacheTTL(60), CacheTTL(0))
 	}
 	if CacheTTL(100000) != 86400 {
 		t.Errorf("CacheTTL(100000) = %d", CacheTTL(100000))

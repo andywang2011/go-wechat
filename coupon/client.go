@@ -10,7 +10,6 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/andywang2011/go-httplib"
 	"github.com/andywang2011/go-wechat/common"
 )
 
@@ -31,23 +30,16 @@ type Client struct {
 }
 
 // NewClient creates a coupon API client.
-func NewClient(config ConfigProvider) API {
+func NewClient(config ConfigProvider, opts ...common.ClientOption) API {
 	return &Client{
 		config: config,
-		client: httplib.NewClient(httplib.WithTimeout(3 * time.Second)),
+		client: common.NewHTTPClient(3*time.Second, opts...),
 	}
 }
 
 // NewClientWithDoer injects HTTP doer for tests.
 func NewClientWithDoer(config ConfigProvider, d doer) API {
 	return &Client{config: config, client: d}
-}
-
-func (c *Client) host(cfg Config) string {
-	if cfg.Host != "" {
-		return cfg.Host
-	}
-	return DefaultHost
 }
 
 func (c *Client) post(ctx context.Context, appkey, accessToken, path string, data, result interface{}) error {
@@ -64,8 +56,12 @@ func (c *Client) post(ctx context.Context, appkey, accessToken, path string, dat
 		return fmt.Errorf("coupon: marshal request: %w", err)
 	}
 
+	host, err := common.ResolveHost(cfg.Host)
+	if err != nil {
+		return err
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost,
-		c.host(cfg)+path+"?access_token="+url.QueryEscape(accessToken), bytes.NewReader(b))
+		host+path+"?access_token="+url.QueryEscape(accessToken), bytes.NewReader(b))
 	if err != nil {
 		return err
 	}
@@ -95,7 +91,4 @@ func (c *Client) doAndDecode(req *http.Request, result interface{}) error {
 }
 
 // RespErr is the common WeChat API error envelope.
-type RespErr struct {
-	Errcode int    `json:"errcode,omitempty"`
-	Errmsg  string `json:"errmsg,omitempty"`
-}
+type RespErr = common.RespErr

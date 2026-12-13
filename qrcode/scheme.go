@@ -11,9 +11,6 @@ func (c *Client) QueryScheme(ctx context.Context, appkey, accessToken string, re
 	if err != nil {
 		return nil, err
 	}
-	if err := resp.error(); err != nil {
-		return nil, err
-	}
 	return &resp, nil
 }
 
@@ -38,9 +35,6 @@ func (c *Client) GenerateScheme(ctx context.Context, appkey, accessToken string,
 	if err != nil {
 		return nil, err
 	}
-	if err := resp.error(); err != nil {
-		return nil, err
-	}
 	return &resp, nil
 }
 
@@ -56,9 +50,6 @@ func (c *Client) GenerateNFCScheme(ctx context.Context, appkey, accessToken stri
 	var resp GenerateNFCSchemeResp
 	err := c.postJSON(ctx, appkey, accessToken, PathGenerateNFCScheme, body, &resp)
 	if err != nil {
-		return nil, err
-	}
-	if err := resp.error(); err != nil {
 		return nil, err
 	}
 	return &resp, nil

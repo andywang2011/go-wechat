@@ -68,7 +68,6 @@ func (c *Client) doRequest(ctx context.Context, lbs geocoderRequest, result inte
 	if err != nil {
 		return fmt.Errorf("lbs: new request: %w", err)
 	}
-	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := c.doer.Do(req)
 	if err != nil {

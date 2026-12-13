@@ -2,8 +2,9 @@ package login
 
 import (
 	"context"
-	"fmt"
 	"net/url"
+
+	"github.com/andywang2011/go-wechat/common"
 )
 
 const (
@@ -59,18 +60,15 @@ func (c *Client) Jscode2session(ctx context.Context, appkey, jscode string) (*Js
 	q.Set("js_code", jscode)
 	q.Set("grant_type", "authorization_code")
 
-	var resp Jscode2sessionResp
-	err = c.get(ctx, c.host(cfg)+Jscode2sessionPath+"?"+q.Encode(), &resp)
-	return &resp, err
-}
-
-// Jscode2sessionURL builds the request URL for documentation/testing.
-func Jscode2sessionURL(host, appID, secret, jsCode string) string {
-	if host == "" {
-		host = DefaultHost
+	host, err := common.ResolveHost(cfg.Host)
+	if err != nil {
+		return nil, err
 	}
-	return fmt.Sprintf("%s%s?appid=%s&secret=%s&js_code=%s&grant_type=authorization_code",
-		host, Jscode2sessionPath, url.QueryEscape(appID), url.QueryEscape(secret), url.QueryEscape(jsCode))
+	var resp Jscode2sessionResp
+	if err := c.get(ctx, host+Jscode2sessionPath+"?"+q.Encode(), &resp); err != nil {
+		return nil, err
+	}
+	return &resp, nil
 }
 
 // CheckSession verifies the server-stored session_key via signature (requires access_token).
@@ -89,8 +87,10 @@ func (c *Client) CheckSession(ctx context.Context, appkey, accessToken string, r
 	q.Set("sig_method", method)
 
 	var resp CheckSessionResp
-	err = c.sessionGet(ctx, cfg, accessToken, CheckSessionPath, q, &resp)
-	return &resp, err
+	if err := c.sessionGet(ctx, cfg, accessToken, CheckSessionPath, q, &resp); err != nil {
+		return nil, err
+	}
+	return &resp, nil
 }
 
 // ResetSession resets session_key and returns a new session_key (requires access_token).
@@ -109,6 +109,8 @@ func (c *Client) ResetSession(ctx context.Context, appkey, accessToken string, r
 	q.Set("sig_method", method)
 
 	var resp ResetSessionResp
-	err = c.sessionGet(ctx, cfg, accessToken, ResetSessionPath, q, &resp)
-	return &resp, err
+	if err := c.sessionGet(ctx, cfg, accessToken, ResetSessionPath, q, &resp); err != nil {
+		return nil, err
+	}
+	return &resp, nil
 }

@@ -4,13 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
 	"time"
 
-	"github.com/andywang2011/go-httplib"
 	"github.com/andywang2011/go-wechat/common"
 )
 
@@ -38,10 +38,10 @@ type Client struct {
 }
 
 // NewClient creates a qrcode API client.
-func NewClient(config ConfigProvider) API {
+func NewClient(config ConfigProvider, opts ...common.ClientOption) API {
 	return &Client{
 		config: config,
-		client: httplib.NewClient(httplib.WithTimeout(10 * time.Second)),
+		client: common.NewHTTPClient(10*time.Second, opts...),
 	}
 }
 
@@ -50,25 +50,8 @@ func NewClientWithDoer(config ConfigProvider, d doer) API {
 	return &Client{config: config, client: d}
 }
 
-func (c *Client) host(cfg Config) string {
-	if cfg.Host != "" {
-		return cfg.Host
-	}
-	return DefaultHost
-}
-
 // RespErr is the common WeChat API error envelope.
-type RespErr struct {
-	Errcode int    `json:"errcode,omitempty"`
-	Errmsg  string `json:"errmsg,omitempty"`
-}
-
-func (e RespErr) error() error {
-	if e.Errcode == 0 {
-		return nil
-	}
-	return fmt.Errorf("qrcode: errcode %d: %s", e.Errcode, e.Errmsg)
-}
+type RespErr = common.RespErr
 
 func (c *Client) postJSON(ctx context.Context, appkey, accessToken, path string, body, result interface{}) error {
 	if accessToken == "" {
@@ -82,8 +65,12 @@ func (c *Client) postJSON(ctx context.Context, appkey, accessToken, path string,
 	if err != nil {
 		return fmt.Errorf("qrcode: marshal request: %w", err)
 	}
+	host, err := common.ResolveHost(cfg.Host)
+	if err != nil {
+		return err
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost,
-		c.host(cfg)+path+"?access_token="+url.QueryEscape(accessToken), bytes.NewReader(b))
+		host+path+"?access_token="+url.QueryEscape(accessToken), bytes.NewReader(b))
 	if err != nil {
 		return err
 	}
@@ -103,8 +90,12 @@ func (c *Client) postImage(ctx context.Context, appkey, accessToken, path string
 	if err != nil {
 		return nil, fmt.Errorf("qrcode: marshal request: %w", err)
 	}
+	host, err := common.ResolveHost(cfg.Host)
+	if err != nil {
+		return nil, err
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost,
-		c.host(cfg)+path+"?access_token="+url.QueryEscape(accessToken), bytes.NewReader(b))
+		host+path+"?access_token="+url.QueryEscape(accessToken), bytes.NewReader(b))
 	if err != nil {
 		return nil, err
 	}
@@ -124,7 +115,10 @@ func (c *Client) postImage(ctx context.Context, appkey, accessToken, path string
 		if err := json.Unmarshal(data, &errResp); err != nil {
 			return nil, fmt.Errorf("qrcode: decode error response: %w", err)
 		}
-		return nil, errResp.error()
+		if errResp.Errcode == 0 {
+			return nil, fmt.Errorf("qrcode: unexpected JSON response instead of image")
+		}
+		return nil, &common.APIError{Errcode: errResp.Errcode, Errmsg: errResp.Errmsg}
 	}
 	return &ImageResult{ContentType: ct, Data: data}, nil
 }
@@ -146,7 +140,11 @@ func (c *Client) doAndDecodeJSON(req *http.Request, result interface{}) error {
 	if err != nil {
 		return fmt.Errorf("qrcode: read body: %w", err)
 	}
-	if err := json.Unmarshal(b, result); err != nil {
+	if err := common.DecodeResponse(b, result); err != nil {
+		var ae *common.APIError
+		if errors.As(err, &ae) {
+			return err
+		}
 		return fmt.Errorf("qrcode: unmarshal response: %w", err)
 	}
 	return nil

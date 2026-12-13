@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/wechatpay-apiv3/wechatpay-go/core"
 	"github.com/wechatpay-apiv3/wechatpay-go/core/auth"
@@ -13,6 +14,10 @@ import (
 	"github.com/wechatpay-apiv3/wechatpay-go/core/option"
 	"github.com/wechatpay-apiv3/wechatpay-go/utils"
 )
+
+// defaultTimeout bounds Pay API calls when Config.Timeout is zero; the SDK's own
+// default client has no timeout at all.
+const defaultTimeout = 10 * time.Second
 
 // Client implements API using wechatpay-go under the hood.
 type Client struct {
@@ -57,9 +62,11 @@ func NewClient(cfg Config) (API, error) {
 	default:
 		return nil, fmt.Errorf("pay: unsupported auth mode %d", cfg.AuthMode)
 	}
-	if cfg.Timeout > 0 {
-		opts = append(opts, option.WithHTTPClient(&http.Client{Timeout: cfg.Timeout}))
+	timeout := cfg.Timeout
+	if timeout <= 0 {
+		timeout = defaultTimeout
 	}
+	opts = append(opts, option.WithHTTPClient(&http.Client{Timeout: timeout}))
 	coreClient, err := core.NewClient(context.Background(), opts...)
 	if err != nil {
 		return nil, fmt.Errorf("pay: create core client: %w", err)

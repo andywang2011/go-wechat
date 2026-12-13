@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+### Security
+
+- `Config` types that hold secrets (`login`, `user`, `subscribe`, `coupon`, `lbs`, `pay`) now implement `String`, `GoString` and `slog.LogValuer` with the secret redacted, so `%v`, `%+v`, `%#v` and structured logging no longer print `Secret`, `AppKey`, `MchPrivateKeyPEM` or `APIv3Key`. `subscribe` also prints only the size of `SubscribeWhitelist`.
+- A configured `Host` is validated (`common.ResolveHost`): https only, plain http only for loopback; userinfo, query and fragment are rejected; a trailing slash is trimmed. Previously an `http://` host sent app secrets and access tokens in clear text. **Behaviour change:** a non-https, non-loopback `Host` now returns an error.
+
+### Fixed
+
+- `common.CacheTTL` no longer returns a TTL longer than the token lifetime. `expires_in` of 240s or less is cached for half its lifetime (it used to be 1800s); an unknown lifetime (<= 0) is cached for 300s.
+- `subscribe` and `qrcode` now return `*common.APIError` for a non-zero `errcode`, like `login`, `user` and `coupon`. Before, `subscribe` returned an ad-hoc error and most `qrcode` JSON calls returned the response with the errcode set. **Behaviour change:** error text is now `wechat: errcode N: msg`.
+- `qrcode.GetWxaCode*` no longer returns `(nil, nil)` when WeChat answers with a JSON body whose `errcode` is 0.
+- `login`, `user`, `coupon`, `subscribe` and `qrcode` methods return a nil response together with an error (they used to return a non-nil, empty response).
+- `pay`: `Config.Timeout == 0` now means 10s instead of the SDK default client, which has no timeout.
+- `lbs`: dropped the meaningless `Content-Type` header on GET requests.
+
+### Added
+
+- `NewClient(config, opts ...common.ClientOption)` in `login`, `user`, `subscribe`, `coupon` and `qrcode`: `common.WithTimeout(d)` and `common.WithRetry(n)`. Retry is off by default; it covers transport errors, HTTP 502/503/504 and WeChat `errcode -1`, with exponential backoff that honours the context. Do not enable it for non-idempotent calls such as subscribe send.
+- `common.ResolveHost`, `common.Mask`, `common.Redacted`, `common.NewHTTPClient`, `common.Doer`, `common.ClientOptions`.
+
+### Removed
+
+- **Breaking:** `login.Jscode2sessionURL`. It put the app secret into a URL string that callers could log. No caller in this repository used it.
+
+### Changed
+
+- `RespErr` in `login`, `user`, `subscribe`, `coupon` and `qrcode` is now an alias of `common.RespErr` (same fields, same JSON; composite literals keep compiling).
+
 ## [0.5.0] - 2026-12-12
 
 ### Changed

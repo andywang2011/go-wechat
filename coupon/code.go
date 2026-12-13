@@ -25,6 +25,8 @@ type GetCodeResp struct {
 // GetCode obtains card code metadata (requires access_token).
 func (c *Client) GetCode(ctx context.Context, appkey, accessToken string, req *GetCodeReq) (*GetCodeResp, error) {
 	var resp GetCodeResp
-	err := c.post(ctx, appkey, accessToken, GetCodePath, req, &resp)
-	return &resp, err
+	if err := c.post(ctx, appkey, accessToken, GetCodePath, req, &resp); err != nil {
+		return nil, err
+	}
+	return &resp, nil
 }

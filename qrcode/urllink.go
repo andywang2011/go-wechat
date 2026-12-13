@@ -28,9 +28,6 @@ func (c *Client) GenerateURLLink(ctx context.Context, appkey, accessToken string
 	if err != nil {
 		return nil, err
 	}
-	if err := resp.error(); err != nil {
-		return nil, err
-	}
 	return &resp, nil
 }
 
@@ -41,9 +38,6 @@ func (c *Client) QueryURLLink(ctx context.Context, appkey, accessToken string, r
 		"url_link": req.URLLink,
 	}, &resp)
 	if err != nil {
-		return nil, err
-	}
-	if err := resp.error(); err != nil {
 		return nil, err
 	}
 	return &resp, nil

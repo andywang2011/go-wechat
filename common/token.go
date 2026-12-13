@@ -43,7 +43,10 @@ func FetchAccessToken(ctx context.Context, cred AppCredential, client *http.Clie
 	if client == nil {
 		return nil, fmt.Errorf("common: http client is required")
 	}
-	host := cred.HostOrDefault()
+	host, err := ResolveHost(cred.Host)
+	if err != nil {
+		return nil, err
+	}
 	q := url.Values{}
 	q.Set("grant_type", "client_credential")
 	q.Set("appid", cred.AppID)
@@ -86,11 +89,23 @@ func StripURLError(err error) error {
 	return err
 }
 
-// CacheTTL derives cache duration from expires_in with a safety margin.
+// CacheTTL derives how long, in seconds, to cache a token whose lifetime is
+// expiresIn seconds. The result never exceeds the token lifetime: a 120s safety
+// margin is kept for normal tokens, and tokens shorter than 240s are cached for
+// half their lifetime. An unknown lifetime (expiresIn <= 0) caches for 300s.
+// The upper bound is 86400s.
 func CacheTTL(expiresIn int) int {
-	ttl := expiresIn - 120
-	if ttl <= 0 {
-		ttl = 1800
+	var ttl int
+	switch {
+	case expiresIn <= 0:
+		ttl = 300
+	case expiresIn > 240:
+		ttl = expiresIn - 120
+	default:
+		ttl = expiresIn / 2
+	}
+	if ttl < 1 {
+		ttl = 1
 	}
 	if ttl > 86400 {
 		ttl = 86400
