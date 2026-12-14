@@ -16,8 +16,8 @@ type RefundAmount struct {
 	Currency string
 }
 
-// RefundRequest creates a domestic refund.
-type RefundRequest struct {
+// RefundReq creates a domestic refund.
+type RefundReq struct {
 	// OutTradeNo is the merchant-side order number being refunded.
 	OutTradeNo string
 	// OutRefundNo is the merchant-side unique refund number.
@@ -30,14 +30,14 @@ type RefundRequest struct {
 	Amount RefundAmount
 }
 
-// QueryRefundRequest queries refund by out_refund_no.
-type QueryRefundRequest struct {
+// QueryRefundReq queries refund by out_refund_no.
+type QueryRefundReq struct {
 	// OutRefundNo is the merchant-side refund number.
 	OutRefundNo string
 }
 
-// RefundResult is a domestic refund resource.
-type RefundResult struct {
+// RefundResp is a domestic refund resource.
+type RefundResp struct {
 	// RefundID is the WeChat refund ID.
 	RefundID string
 	// OutRefundNo is the merchant-side refund number.
@@ -60,7 +60,7 @@ type RefundResult struct {
 	Amount *RefundAmount
 }
 
-func (r RefundRequest) validate() error {
+func (r RefundReq) validate() error {
 	if strings.TrimSpace(r.OutRefundNo) == "" {
 		return fmt.Errorf("pay: out_refund_no is required")
 	}
@@ -73,7 +73,7 @@ func (r RefundRequest) validate() error {
 	return nil
 }
 
-func (r QueryRefundRequest) validate() error {
+func (r QueryRefundReq) validate() error {
 	if strings.TrimSpace(r.OutRefundNo) == "" {
 		return fmt.Errorf("pay: out_refund_no is required")
 	}
@@ -81,7 +81,7 @@ func (r QueryRefundRequest) validate() error {
 }
 
 // Refund requests a refund for a paid order.
-func (c *Client) Refund(ctx context.Context, req RefundRequest) (*RefundResult, error) {
+func (c *Client) Refund(ctx context.Context, req RefundReq) (*RefundResp, error) {
 	if err := req.validate(); err != nil {
 		return nil, err
 	}
@@ -89,7 +89,7 @@ func (c *Client) Refund(ctx context.Context, req RefundRequest) (*RefundResult, 
 }
 
 // QueryRefund queries the status of a refund.
-func (c *Client) QueryRefund(ctx context.Context, req QueryRefundRequest) (*RefundResult, error) {
+func (c *Client) QueryRefund(ctx context.Context, req QueryRefundReq) (*RefundResp, error) {
 	if err := req.validate(); err != nil {
 		return nil, err
 	}

@@ -91,8 +91,8 @@ type CombineInfo struct {
 	SubOrders []SubOrder
 }
 
-// PrepayRequest is the unified prepay input; Channel selects the API.
-type PrepayRequest struct {
+// PrepayReq is the unified prepay input; Channel selects the API.
+type PrepayReq struct {
 	// Channel selects JSAPI, Native, H5, APP, or combine variants.
 	Channel Channel
 	// Base holds common prepay fields.
@@ -149,8 +149,8 @@ type CombinePrepayResult struct {
 	H5URL string
 }
 
-// PrepayResponse is filled according to Channel.
-type PrepayResponse struct {
+// PrepayResp is filled according to Channel.
+type PrepayResp struct {
 	// Channel echoes the prepay channel used.
 	Channel Channel
 	// PrepayID is the WeChat prepay_id when returned directly.
@@ -173,8 +173,8 @@ const (
 	outTradeNoMaxLen = 32
 )
 
-// Validate checks PrepayRequest for the selected channel.
-func (r PrepayRequest) Validate(cfg Config) error {
+// Validate checks PrepayReq for the selected channel.
+func (r PrepayReq) Validate(cfg Config) error {
 	if !r.Channel.IsValid() {
 		return fmt.Errorf("pay: invalid channel %q", r.Channel)
 	}
@@ -230,7 +230,7 @@ func (b PrepayBase) validate() error {
 	return nil
 }
 
-func (r PrepayRequest) validateCombine(cfg Config) error {
+func (r PrepayReq) validateCombine(cfg Config) error {
 	if r.Combine == nil {
 		return fmt.Errorf("pay: combine info is required for %s", r.Channel)
 	}
@@ -285,7 +285,7 @@ func payerIP(raw string) (string, error) {
 }
 
 // Prepay creates a prepay order and returns the data the client needs to start payment.
-func (c *Client) Prepay(ctx context.Context, req PrepayRequest) (*PrepayResponse, error) {
+func (c *Client) Prepay(ctx context.Context, req PrepayReq) (*PrepayResp, error) {
 	if err := req.Validate(c.cfg); err != nil {
 		return nil, err
 	}

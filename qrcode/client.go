@@ -16,9 +16,9 @@ import (
 
 // API defines Mini Program QR code and link APIs.
 type API interface {
-	GetWxaCode(ctx context.Context, appkey, accessToken string, req GetWxaCodeReq) (*ImageResult, error)
-	GetWxaCodeUnlimit(ctx context.Context, appkey, accessToken string, req GetWxaCodeUnlimitReq) (*ImageResult, error)
-	CreateWxaQRCode(ctx context.Context, appkey, accessToken string, req CreateWxaQRCodeReq) (*ImageResult, error)
+	GetWxaCode(ctx context.Context, appkey, accessToken string, req GetWxaCodeReq) (*ImageResp, error)
+	GetWxaCodeUnlimit(ctx context.Context, appkey, accessToken string, req GetWxaCodeUnlimitReq) (*ImageResp, error)
+	CreateWxaQRCode(ctx context.Context, appkey, accessToken string, req CreateWxaQRCodeReq) (*ImageResp, error)
 	QueryScheme(ctx context.Context, appkey, accessToken string, req QuerySchemeReq) (*QuerySchemeResp, error)
 	GenerateScheme(ctx context.Context, appkey, accessToken string, req GenerateSchemeReq) (*GenerateSchemeResp, error)
 	GenerateNFCScheme(ctx context.Context, appkey, accessToken string, req GenerateNFCSchemeReq) (*GenerateNFCSchemeResp, error)
@@ -78,7 +78,7 @@ func (c *Client) postJSON(ctx context.Context, appkey, accessToken, path string,
 	return c.doAndDecodeJSON(req, result)
 }
 
-func (c *Client) postImage(ctx context.Context, appkey, accessToken, path string, body interface{}) (*ImageResult, error) {
+func (c *Client) postImage(ctx context.Context, appkey, accessToken, path string, body interface{}) (*ImageResp, error) {
 	if accessToken == "" {
 		return nil, fmt.Errorf("qrcode: access_token is required")
 	}
@@ -120,7 +120,7 @@ func (c *Client) postImage(ctx context.Context, appkey, accessToken, path string
 		}
 		return nil, &common.APIError{Errcode: errResp.Errcode, Errmsg: errResp.Errmsg}
 	}
-	return &ImageResult{ContentType: ct, Data: data}, nil
+	return &ImageResp{ContentType: ct, Data: data}, nil
 }
 
 func isJSONResponse(contentType string, data []byte) bool {

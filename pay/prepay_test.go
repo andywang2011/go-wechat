@@ -14,9 +14,9 @@ func basePrepay() PrepayBase {
 	}
 }
 
-func TestPrepayRequest_Validate_JSAPI(t *testing.T) {
+func TestPrepayReq_Validate_JSAPI(t *testing.T) {
 	cfg := validTestConfig(t)
-	req := PrepayRequest{
+	req := PrepayReq{
 		Channel: ChannelJSAPI,
 		Base:    basePrepay(),
 		Payer:   &PayerInfo{OpenID: "openid"},
@@ -26,35 +26,35 @@ func TestPrepayRequest_Validate_JSAPI(t *testing.T) {
 	}
 }
 
-func TestPrepayRequest_Validate_JSAPI_NoOpenID(t *testing.T) {
+func TestPrepayReq_Validate_JSAPI_NoOpenID(t *testing.T) {
 	cfg := validTestConfig(t)
-	req := PrepayRequest{Channel: ChannelJSAPI, Base: basePrepay()}
+	req := PrepayReq{Channel: ChannelJSAPI, Base: basePrepay()}
 	if err := req.Validate(cfg); err == nil {
 		t.Fatal("expected payer error")
 	}
 }
 
-func TestPrepayRequest_Validate_H5_NoScene(t *testing.T) {
+func TestPrepayReq_Validate_H5_NoScene(t *testing.T) {
 	cfg := validTestConfig(t)
-	req := PrepayRequest{Channel: ChannelH5, Base: basePrepay()}
+	req := PrepayReq{Channel: ChannelH5, Base: basePrepay()}
 	if err := req.Validate(cfg); err == nil {
 		t.Fatal("expected scene error")
 	}
 }
 
-func TestPrepayRequest_Validate_InvalidNotifyURL(t *testing.T) {
+func TestPrepayReq_Validate_InvalidNotifyURL(t *testing.T) {
 	cfg := validTestConfig(t)
 	b := basePrepay()
 	b.NotifyURL = "http://insecure.com/notify"
-	req := PrepayRequest{Channel: ChannelNative, Base: b}
+	req := PrepayReq{Channel: ChannelNative, Base: b}
 	if err := req.Validate(cfg); err == nil {
 		t.Fatal("expected https error")
 	}
 }
 
-func TestPrepayRequest_Validate_Combine(t *testing.T) {
+func TestPrepayReq_Validate_Combine(t *testing.T) {
 	cfg := validTestConfig(t)
-	req := PrepayRequest{
+	req := PrepayReq{
 		Channel: ChannelCombineJSAPI,
 		Base:    basePrepay(),
 		Payer:   &PayerInfo{OpenID: "openid"},
@@ -70,11 +70,11 @@ func TestPrepayRequest_Validate_Combine(t *testing.T) {
 	}
 }
 
-func TestPrepayRequest_Validate_OutTradeNoLength(t *testing.T) {
+func TestPrepayReq_Validate_OutTradeNoLength(t *testing.T) {
 	cfg := validTestConfig(t)
 	b := basePrepay()
 	b.OutTradeNo = "short"
-	req := PrepayRequest{Channel: ChannelAPP, Base: b}
+	req := PrepayReq{Channel: ChannelAPP, Base: b}
 	if err := req.Validate(cfg); err == nil {
 		t.Fatal("expected length error")
 	}
@@ -82,11 +82,11 @@ func TestPrepayRequest_Validate_OutTradeNoLength(t *testing.T) {
 
 type mockGateway struct {
 	lastChannel Channel
-	prepayResp  *PrepayResponse
+	prepayResp  *PrepayResp
 	err         error
 }
 
-func (m *mockGateway) prepay(ctx context.Context, req PrepayRequest, cfg Config) (*PrepayResponse, error) {
+func (m *mockGateway) prepay(ctx context.Context, req PrepayReq, cfg Config) (*PrepayResp, error) {
 	m.lastChannel = req.Channel
 	if m.err != nil {
 		return nil, m.err
@@ -94,23 +94,23 @@ func (m *mockGateway) prepay(ctx context.Context, req PrepayRequest, cfg Config)
 	if m.prepayResp != nil {
 		return m.prepayResp, nil
 	}
-	return &PrepayResponse{Channel: req.Channel, PrepayID: "prepay"}, nil
+	return &PrepayResp{Channel: req.Channel, PrepayID: "prepay"}, nil
 }
 
-func (m *mockGateway) queryOrder(ctx context.Context, req QueryOrderRequest, cfg Config) (*Transaction, error) {
-	return &Transaction{OutTradeNo: req.OutTradeNo}, nil
+func (m *mockGateway) queryOrder(ctx context.Context, req QueryOrderReq, cfg Config) (*QueryOrderResp, error) {
+	return &QueryOrderResp{OutTradeNo: req.OutTradeNo}, nil
 }
 
-func (m *mockGateway) closeOrder(ctx context.Context, req CloseOrderRequest, cfg Config) error {
+func (m *mockGateway) closeOrder(ctx context.Context, req CloseOrderReq, cfg Config) error {
 	return nil
 }
 
-func (m *mockGateway) refund(ctx context.Context, req RefundRequest, cfg Config) (*RefundResult, error) {
-	return &RefundResult{OutRefundNo: req.OutRefundNo}, nil
+func (m *mockGateway) refund(ctx context.Context, req RefundReq, cfg Config) (*RefundResp, error) {
+	return &RefundResp{OutRefundNo: req.OutRefundNo}, nil
 }
 
-func (m *mockGateway) queryRefund(ctx context.Context, req QueryRefundRequest, cfg Config) (*RefundResult, error) {
-	return &RefundResult{OutRefundNo: req.OutRefundNo}, nil
+func (m *mockGateway) queryRefund(ctx context.Context, req QueryRefundReq, cfg Config) (*RefundResp, error) {
+	return &RefundResp{OutRefundNo: req.OutRefundNo}, nil
 }
 
 func TestClient_Prepay_Dispatch(t *testing.T) {
@@ -118,7 +118,7 @@ func TestClient_Prepay_Dispatch(t *testing.T) {
 	mg := &mockGateway{}
 	api := NewClientWithGateway(cfg, mg, nil)
 
-	_, err := api.Prepay(context.Background(), PrepayRequest{
+	_, err := api.Prepay(context.Background(), PrepayReq{
 		Channel: ChannelNative,
 		Base:    basePrepay(),
 	})
@@ -133,7 +133,7 @@ func TestClient_Prepay_Dispatch(t *testing.T) {
 func TestClient_QueryOrder(t *testing.T) {
 	cfg := validTestConfig(t)
 	api := NewClientWithGateway(cfg, &mockGateway{}, nil)
-	tx, err := api.QueryOrder(context.Background(), QueryOrderRequest{OutTradeNo: "ORDER123456"})
+	tx, err := api.QueryOrder(context.Background(), QueryOrderReq{OutTradeNo: "ORDER123456"})
 	if err != nil {
 		t.Fatalf("QueryOrder: %v", err)
 	}
@@ -145,7 +145,7 @@ func TestClient_QueryOrder(t *testing.T) {
 func TestClient_Refund(t *testing.T) {
 	cfg := validTestConfig(t)
 	api := NewClientWithGateway(cfg, &mockGateway{}, nil)
-	res, err := api.Refund(context.Background(), RefundRequest{
+	res, err := api.Refund(context.Background(), RefundReq{
 		OutTradeNo:  "ORDER123456",
 		OutRefundNo: "REFUND001",
 		Amount:      RefundAmount{Total: 100, Refund: 100},

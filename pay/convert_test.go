@@ -9,7 +9,7 @@ import (
 
 func TestBuildJSAPIPrepay(t *testing.T) {
 	cfg := validTestConfig(t)
-	req := PrepayRequest{
+	req := PrepayReq{
 		Channel: ChannelJSAPI,
 		Base: PrepayBase{
 			Description: "d",

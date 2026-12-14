@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Changed (breaking, renamed for a uniform `*Req` / `*Resp` convention)
+
+Every third-party API method now takes `XxxReq` and returns `*XxxResp`:
+
+- `common.AccessTokenResult` → `AccessTokenResp`
+- `qrcode.ImageResult` → `ImageResp`
+- `pay.PrepayRequest` / `PrepayResponse` → `PrepayReq` / `PrepayResp`
+- `pay.QueryOrderRequest` / `CloseOrderRequest` / `RefundRequest` / `QueryRefundRequest` → `QueryOrderReq` / `CloseOrderReq` / `RefundReq` / `QueryRefundReq`
+- `pay.Transaction` (return of `QueryOrder`) → `QueryOrderResp`; `pay.RefundResult` → `RefundResp`
+
 ### Security
 
 - `Config` types that hold secrets (`login`, `user`, `subscribe`, `coupon`, `lbs`, `pay`) now implement `String`, `GoString` and `slog.LogValuer` with the secret redacted, so `%v`, `%+v`, `%#v` and structured logging no longer print `Secret`, `AppKey`, `MchPrivateKeyPEM` or `APIv3Key`. `subscribe` also prints only the size of `SubscribeWhitelist`.

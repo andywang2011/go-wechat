@@ -15,8 +15,8 @@ const (
 	PathCreateWxaQRCode = "/cgi-bin/wxaapp/createwxaqrcode"
 )
 
-// ImageResult is a successful wxacode / QR image response (binary body).
-type ImageResult struct {
+// ImageResp is a successful wxacode / QR image response (binary body).
+type ImageResp struct {
 	// ContentType is the HTTP Content-Type of the image bytes.
 	ContentType string
 	// Data is the raw image payload.
@@ -76,7 +76,7 @@ type CreateWxaQRCodeReq struct {
 }
 
 // GetWxaCode returns a mini program code image with a limited number of codes (POST /wxa/getwxacode).
-func (c *Client) GetWxaCode(ctx context.Context, appkey, accessToken string, req GetWxaCodeReq) (*ImageResult, error) {
+func (c *Client) GetWxaCode(ctx context.Context, appkey, accessToken string, req GetWxaCodeReq) (*ImageResp, error) {
 	body := map[string]interface{}{
 		"path": req.Path,
 	}
@@ -96,7 +96,7 @@ func (c *Client) GetWxaCode(ctx context.Context, appkey, accessToken string, req
 }
 
 // GetWxaCodeUnlimit returns a mini program code image for an unlimited number of scenes (POST /wxa/getwxacodeunlimit).
-func (c *Client) GetWxaCodeUnlimit(ctx context.Context, appkey, accessToken string, req GetWxaCodeUnlimitReq) (*ImageResult, error) {
+func (c *Client) GetWxaCodeUnlimit(ctx context.Context, appkey, accessToken string, req GetWxaCodeUnlimitReq) (*ImageResp, error) {
 	body := map[string]interface{}{
 		"scene": req.Scene,
 	}
@@ -125,7 +125,7 @@ func (c *Client) GetWxaCodeUnlimit(ctx context.Context, appkey, accessToken stri
 }
 
 // CreateWxaQRCode returns a mini program QR code image (POST /cgi-bin/wxaapp/createwxaqrcode).
-func (c *Client) CreateWxaQRCode(ctx context.Context, appkey, accessToken string, req CreateWxaQRCodeReq) (*ImageResult, error) {
+func (c *Client) CreateWxaQRCode(ctx context.Context, appkey, accessToken string, req CreateWxaQRCodeReq) (*ImageResp, error) {
 	body := map[string]interface{}{
 		"path": req.Path,
 	}

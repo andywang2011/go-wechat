@@ -14,7 +14,7 @@ func TestFetchAccessToken_Success(t *testing.T) {
 		if r.URL.Path != AccessTokenPath {
 			t.Errorf("path: %s", r.URL.Path)
 		}
-		_ = json.NewEncoder(w).Encode(AccessTokenResult{
+		_ = json.NewEncoder(w).Encode(AccessTokenResp{
 			RespErr:     RespErr{Errcode: 0},
 			AccessToken: "mock_token_123",
 			ExpiresIn:   7200,
@@ -42,7 +42,7 @@ func TestFetchAccessToken_NilClient(t *testing.T) {
 
 func TestFetchAccessToken_Errcode(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_ = json.NewEncoder(w).Encode(AccessTokenResult{
+		_ = json.NewEncoder(w).Encode(AccessTokenResp{
 			RespErr: RespErr{Errcode: 40013, Errmsg: "invalid appid"},
 		})
 	}))
@@ -58,7 +58,7 @@ func TestFetchAccessToken_Errcode(t *testing.T) {
 
 func TestFetchAccessToken_EmptyToken(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_ = json.NewEncoder(w).Encode(AccessTokenResult{
+		_ = json.NewEncoder(w).Encode(AccessTokenResp{
 			RespErr:     RespErr{Errcode: 0},
 			AccessToken: "",
 			ExpiresIn:   7200,
@@ -110,7 +110,7 @@ func TestFetchAccessToken_EncodesSecret(t *testing.T) {
 		for k := range q {
 			gotKeys = append(gotKeys, k)
 		}
-		_ = json.NewEncoder(w).Encode(AccessTokenResult{AccessToken: "tok", ExpiresIn: 7200})
+		_ = json.NewEncoder(w).Encode(AccessTokenResp{AccessToken: "tok", ExpiresIn: 7200})
 	}))
 	defer server.Close()
 

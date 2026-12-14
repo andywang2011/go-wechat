@@ -6,24 +6,24 @@ import (
 	"strings"
 )
 
-// QueryOrderRequest queries by merchant order number.
-type QueryOrderRequest struct {
+// QueryOrderReq queries by merchant order number.
+type QueryOrderReq struct {
 	// OutTradeNo is the merchant-side order number.
 	OutTradeNo string
 	// Kind selects normal or combine order query API.
 	Kind OrderKind
 }
 
-// CloseOrderRequest closes an unpaid order.
-type CloseOrderRequest struct {
+// CloseOrderReq closes an unpaid order.
+type CloseOrderReq struct {
 	// OutTradeNo is the merchant-side order number to close.
 	OutTradeNo string
 	// Kind selects normal or combine order close API.
 	Kind OrderKind
 }
 
-// Transaction mirrors the paid order resource exposed to callers.
-type Transaction struct {
+// QueryOrderResp mirrors the paid order resource exposed to callers.
+type QueryOrderResp struct {
 	// AppID is the WeChat app ID.
 	AppID string
 	// MchID is the merchant ID.
@@ -50,14 +50,14 @@ type Transaction struct {
 	PayerOpenID string
 }
 
-func (r QueryOrderRequest) validate() error {
+func (r QueryOrderReq) validate() error {
 	if strings.TrimSpace(r.OutTradeNo) == "" {
 		return fmt.Errorf("pay: out_trade_no is required")
 	}
 	return nil
 }
 
-func (r CloseOrderRequest) validate() error {
+func (r CloseOrderReq) validate() error {
 	if strings.TrimSpace(r.OutTradeNo) == "" {
 		return fmt.Errorf("pay: out_trade_no is required")
 	}
@@ -65,7 +65,7 @@ func (r CloseOrderRequest) validate() error {
 }
 
 // QueryOrder queries an order.
-func (c *Client) QueryOrder(ctx context.Context, req QueryOrderRequest) (*Transaction, error) {
+func (c *Client) QueryOrder(ctx context.Context, req QueryOrderReq) (*QueryOrderResp, error) {
 	if err := req.validate(); err != nil {
 		return nil, err
 	}
@@ -73,7 +73,7 @@ func (c *Client) QueryOrder(ctx context.Context, req QueryOrderRequest) (*Transa
 }
 
 // CloseOrder closes an unpaid order.
-func (c *Client) CloseOrder(ctx context.Context, req CloseOrderRequest) error {
+func (c *Client) CloseOrder(ctx context.Context, req CloseOrderReq) error {
 	if err := req.validate(); err != nil {
 		return err
 	}

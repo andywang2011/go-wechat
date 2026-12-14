@@ -29,8 +29,8 @@ type RespErr struct {
 	Errmsg string `json:"errmsg,omitempty"`
 }
 
-// AccessTokenResult is the response from FetchAccessToken.
-type AccessTokenResult struct {
+// AccessTokenResp is the response from FetchAccessToken.
+type AccessTokenResp struct {
 	RespErr
 	// AccessToken is the credential used for subsequent Open API calls.
 	AccessToken string `json:"access_token"`
@@ -39,7 +39,7 @@ type AccessTokenResult struct {
 }
 
 // FetchAccessToken performs a stateless HTTP call to obtain access_token.
-func FetchAccessToken(ctx context.Context, cred AppCredential, client *http.Client) (*AccessTokenResult, error) {
+func FetchAccessToken(ctx context.Context, cred AppCredential, client *http.Client) (*AccessTokenResp, error) {
 	if client == nil {
 		return nil, fmt.Errorf("common: http client is required")
 	}
@@ -65,7 +65,7 @@ func FetchAccessToken(ctx context.Context, cred AppCredential, client *http.Clie
 	if err != nil {
 		return nil, fmt.Errorf("common: read body: %w", err)
 	}
-	var body AccessTokenResult
+	var body AccessTokenResp
 	if err := json.Unmarshal(b, &body); err != nil {
 		return nil, fmt.Errorf("common: unmarshal: %w", err)
 	}

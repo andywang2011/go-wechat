@@ -60,7 +60,7 @@ func toAPPAmount(a Amount) *app.Amount {
 	return &app.Amount{Total: &total, Currency: cur}
 }
 
-func buildJSAPIPrepay(req PrepayRequest, cfg Config) (jsapi.PrepayRequest, error) {
+func buildJSAPIPrepay(req PrepayReq, cfg Config) (jsapi.PrepayRequest, error) {
 	appid := resolveAppID(req.Base, cfg)
 	if appid == "" {
 		return jsapi.PrepayRequest{}, fmt.Errorf("pay: app_id is required")
@@ -92,7 +92,7 @@ func buildJSAPIPrepay(req PrepayRequest, cfg Config) (jsapi.PrepayRequest, error
 	return out, nil
 }
 
-func buildNativePrepay(req PrepayRequest, cfg Config) (native.PrepayRequest, error) {
+func buildNativePrepay(req PrepayReq, cfg Config) (native.PrepayRequest, error) {
 	appid := resolveAppID(req.Base, cfg)
 	if appid == "" {
 		return native.PrepayRequest{}, fmt.Errorf("pay: app_id is required")
@@ -121,7 +121,7 @@ func buildNativePrepay(req PrepayRequest, cfg Config) (native.PrepayRequest, err
 	return out, nil
 }
 
-func buildH5Prepay(req PrepayRequest, cfg Config) (h5.PrepayRequest, error) {
+func buildH5Prepay(req PrepayReq, cfg Config) (h5.PrepayRequest, error) {
 	appid := resolveAppID(req.Base, cfg)
 	if appid == "" {
 		return h5.PrepayRequest{}, fmt.Errorf("pay: app_id is required")
@@ -174,7 +174,7 @@ func buildH5Prepay(req PrepayRequest, cfg Config) (h5.PrepayRequest, error) {
 	return out, nil
 }
 
-func buildAPPPrepay(req PrepayRequest, cfg Config) (app.PrepayRequest, error) {
+func buildAPPPrepay(req PrepayReq, cfg Config) (app.PrepayRequest, error) {
 	appid := resolveAppID(req.Base, cfg)
 	if appid == "" {
 		return app.PrepayRequest{}, fmt.Errorf("pay: app_id is required")
@@ -217,11 +217,11 @@ func fromJSAPIInvoke(r *jsapi.PrepayWithRequestPaymentResponse) *JSAPIInvokePara
 	}
 }
 
-func fromTransaction(t *payments.Transaction) *Transaction {
+func fromTransaction(t *payments.Transaction) *QueryOrderResp {
 	if t == nil {
 		return nil
 	}
-	out := &Transaction{
+	out := &QueryOrderResp{
 		AppID:          deref(t.Appid),
 		MchID:          deref(t.Mchid),
 		OutTradeNo:     deref(t.OutTradeNo),
@@ -242,7 +242,7 @@ func fromTransaction(t *payments.Transaction) *Transaction {
 	return out
 }
 
-func toRefundCreate(req RefundRequest) refunddomestic.CreateRequest {
+func toRefundCreate(req RefundReq) refunddomestic.CreateRequest {
 	cur := req.Amount.Currency
 	if cur == "" {
 		cur = "CNY"
@@ -267,11 +267,11 @@ func toRefundCreate(req RefundRequest) refunddomestic.CreateRequest {
 	return out
 }
 
-func fromRefund(r *refunddomestic.Refund) *RefundResult {
+func fromRefund(r *refunddomestic.Refund) *RefundResp {
 	if r == nil {
 		return nil
 	}
-	out := &RefundResult{
+	out := &RefundResp{
 		RefundID:            deref(r.RefundId),
 		OutRefundNo:         deref(r.OutRefundNo),
 		TransactionID:       deref(r.TransactionId),

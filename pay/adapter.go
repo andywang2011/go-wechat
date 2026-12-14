@@ -18,11 +18,11 @@ import (
 )
 
 type paymentGateway interface {
-	prepay(ctx context.Context, req PrepayRequest, cfg Config) (*PrepayResponse, error)
-	queryOrder(ctx context.Context, req QueryOrderRequest, cfg Config) (*Transaction, error)
-	closeOrder(ctx context.Context, req CloseOrderRequest, cfg Config) error
-	refund(ctx context.Context, req RefundRequest, cfg Config) (*RefundResult, error)
-	queryRefund(ctx context.Context, req QueryRefundRequest, cfg Config) (*RefundResult, error)
+	prepay(ctx context.Context, req PrepayReq, cfg Config) (*PrepayResp, error)
+	queryOrder(ctx context.Context, req QueryOrderReq, cfg Config) (*QueryOrderResp, error)
+	closeOrder(ctx context.Context, req CloseOrderReq, cfg Config) error
+	refund(ctx context.Context, req RefundReq, cfg Config) (*RefundResp, error)
+	queryRefund(ctx context.Context, req QueryRefundReq, cfg Config) (*RefundResp, error)
 }
 
 type sdkServices struct {
@@ -53,7 +53,7 @@ func newSDKGateway(client *core.Client) *sdkGateway {
 	return &sdkGateway{svc: newSDKServices(client)}
 }
 
-func (g *sdkGateway) prepay(ctx context.Context, req PrepayRequest, cfg Config) (*PrepayResponse, error) {
+func (g *sdkGateway) prepay(ctx context.Context, req PrepayReq, cfg Config) (*PrepayResp, error) {
 	switch req.Channel {
 	case ChannelJSAPI:
 		return g.prepayJSAPI(ctx, req, cfg)
@@ -70,7 +70,7 @@ func (g *sdkGateway) prepay(ctx context.Context, req PrepayRequest, cfg Config) 
 	}
 }
 
-func (g *sdkGateway) prepayJSAPI(ctx context.Context, req PrepayRequest, cfg Config) (*PrepayResponse, error) {
+func (g *sdkGateway) prepayJSAPI(ctx context.Context, req PrepayReq, cfg Config) (*PrepayResp, error) {
 	sdkReq, err := buildJSAPIPrepay(req, cfg)
 	if err != nil {
 		return nil, err
@@ -79,14 +79,14 @@ func (g *sdkGateway) prepayJSAPI(ctx context.Context, req PrepayRequest, cfg Con
 	if err != nil {
 		return nil, err
 	}
-	return &PrepayResponse{
+	return &PrepayResp{
 		Channel:  ChannelJSAPI,
 		PrepayID: deref(resp.PrepayId),
 		JSAPI:    fromJSAPIInvoke(resp),
 	}, nil
 }
 
-func (g *sdkGateway) prepayNative(ctx context.Context, req PrepayRequest, cfg Config) (*PrepayResponse, error) {
+func (g *sdkGateway) prepayNative(ctx context.Context, req PrepayReq, cfg Config) (*PrepayResp, error) {
 	sdkReq, err := buildNativePrepay(req, cfg)
 	if err != nil {
 		return nil, err
@@ -95,13 +95,13 @@ func (g *sdkGateway) prepayNative(ctx context.Context, req PrepayRequest, cfg Co
 	if err != nil {
 		return nil, err
 	}
-	return &PrepayResponse{
+	return &PrepayResp{
 		Channel: ChannelNative,
 		Native:  &NativeResult{CodeURL: deref(resp.CodeUrl)},
 	}, nil
 }
 
-func (g *sdkGateway) prepayH5(ctx context.Context, req PrepayRequest, cfg Config) (*PrepayResponse, error) {
+func (g *sdkGateway) prepayH5(ctx context.Context, req PrepayReq, cfg Config) (*PrepayResp, error) {
 	sdkReq, err := buildH5Prepay(req, cfg)
 	if err != nil {
 		return nil, err
@@ -110,13 +110,13 @@ func (g *sdkGateway) prepayH5(ctx context.Context, req PrepayRequest, cfg Config
 	if err != nil {
 		return nil, err
 	}
-	return &PrepayResponse{
+	return &PrepayResp{
 		Channel: ChannelH5,
 		H5:      &H5Result{H5URL: deref(resp.H5Url)},
 	}, nil
 }
 
-func (g *sdkGateway) prepayAPP(ctx context.Context, req PrepayRequest, cfg Config) (*PrepayResponse, error) {
+func (g *sdkGateway) prepayAPP(ctx context.Context, req PrepayReq, cfg Config) (*PrepayResp, error) {
 	sdkReq, err := buildAPPPrepay(req, cfg)
 	if err != nil {
 		return nil, err
@@ -126,7 +126,7 @@ func (g *sdkGateway) prepayAPP(ctx context.Context, req PrepayRequest, cfg Confi
 		return nil, err
 	}
 	pid := deref(resp.PrepayId)
-	return &PrepayResponse{
+	return &PrepayResp{
 		Channel:  ChannelAPP,
 		PrepayID: pid,
 		APP:      &APPResult{PrepayID: pid},
@@ -180,7 +180,7 @@ type combinePrepayResp struct {
 	H5URL    string `json:"h5_url"`
 }
 
-func buildCombineBody(req PrepayRequest, cfg Config) (combinePrepayBody, error) {
+func buildCombineBody(req PrepayReq, cfg Config) (combinePrepayBody, error) {
 	appid := resolveAppID(req.Base, cfg)
 	if appid == "" {
 		return combinePrepayBody{}, fmt.Errorf("pay: app_id is required")
@@ -236,7 +236,7 @@ func buildCombineBody(req PrepayRequest, cfg Config) (combinePrepayBody, error) 
 	return body, nil
 }
 
-func (g *sdkGateway) prepayCombine(ctx context.Context, req PrepayRequest, cfg Config) (*PrepayResponse, error) {
+func (g *sdkGateway) prepayCombine(ctx context.Context, req PrepayReq, cfg Config) (*PrepayResp, error) {
 	body, err := buildCombineBody(req, cfg)
 	if err != nil {
 		return nil, err
@@ -245,7 +245,7 @@ func (g *sdkGateway) prepayCombine(ctx context.Context, req PrepayRequest, cfg C
 	if err := g.postJSON(ctx, http.MethodPost, req.Channel.APIPath(), body, &resp); err != nil {
 		return nil, err
 	}
-	out := &PrepayResponse{
+	out := &PrepayResp{
 		Channel:  req.Channel,
 		PrepayID: resp.PrepayID,
 		Combine: &CombinePrepayResult{
@@ -286,7 +286,7 @@ func (g *sdkGateway) postJSON(ctx context.Context, method, path string, body, re
 	return nil
 }
 
-func (g *sdkGateway) queryOrder(ctx context.Context, req QueryOrderRequest, cfg Config) (*Transaction, error) {
+func (g *sdkGateway) queryOrder(ctx context.Context, req QueryOrderReq, cfg Config) (*QueryOrderResp, error) {
 	if req.Kind == OrderKindCombine {
 		return g.queryCombineOrder(ctx, req, cfg)
 	}
@@ -301,7 +301,7 @@ func (g *sdkGateway) queryOrder(ctx context.Context, req QueryOrderRequest, cfg 
 	return fromTransaction(resp), nil
 }
 
-func (g *sdkGateway) queryCombineOrder(ctx context.Context, req QueryOrderRequest, cfg Config) (*Transaction, error) {
+func (g *sdkGateway) queryCombineOrder(ctx context.Context, req QueryOrderReq, cfg Config) (*QueryOrderResp, error) {
 	path := fmt.Sprintf("/v3/combine-transactions/out-trade-no/%s?mchid=%s",
 		neturl.PathEscape(req.OutTradeNo), neturl.QueryEscape(cfg.MchID))
 	var raw map[string]interface{}
@@ -334,11 +334,11 @@ type limitedBody struct {
 	io.Closer
 }
 
-func combineMapToTransaction(m map[string]interface{}) *Transaction {
+func combineMapToTransaction(m map[string]interface{}) *QueryOrderResp {
 	if m == nil {
 		return nil
 	}
-	out := &Transaction{}
+	out := &QueryOrderResp{}
 	if v, ok := m["combine_out_trade_no"].(string); ok {
 		out.OutTradeNo = v
 	}
@@ -351,7 +351,7 @@ func combineMapToTransaction(m map[string]interface{}) *Transaction {
 	return out
 }
 
-func (g *sdkGateway) closeOrder(ctx context.Context, req CloseOrderRequest, cfg Config) error {
+func (g *sdkGateway) closeOrder(ctx context.Context, req CloseOrderReq, cfg Config) error {
 	if req.Kind == OrderKindCombine {
 		path := fmt.Sprintf("/v3/combine-transactions/out-trade-no/%s/close", neturl.PathEscape(req.OutTradeNo))
 		body := map[string]string{"combine_mchid": cfg.MchID}
@@ -364,7 +364,7 @@ func (g *sdkGateway) closeOrder(ctx context.Context, req CloseOrderRequest, cfg 
 	return err
 }
 
-func (g *sdkGateway) refund(ctx context.Context, req RefundRequest, cfg Config) (*RefundResult, error) {
+func (g *sdkGateway) refund(ctx context.Context, req RefundReq, cfg Config) (*RefundResp, error) {
 	resp, _, err := g.svc.refund.Create(ctx, toRefundCreate(req))
 	if err != nil {
 		return nil, err
@@ -372,7 +372,7 @@ func (g *sdkGateway) refund(ctx context.Context, req RefundRequest, cfg Config) 
 	return fromRefund(resp), nil
 }
 
-func (g *sdkGateway) queryRefund(ctx context.Context, req QueryRefundRequest, cfg Config) (*RefundResult, error) {
+func (g *sdkGateway) queryRefund(ctx context.Context, req QueryRefundReq, cfg Config) (*RefundResp, error) {
 	resp, _, err := g.svc.refund.QueryByOutRefundNo(ctx, refunddomestic.QueryByOutRefundNoRequest{
 		OutRefundNo: core.String(req.OutRefundNo),
 	})
