@@ -55,7 +55,7 @@ func TestReadBody_SnippetTruncated(t *testing.T) {
 }
 
 func TestReadBody_TooLarge(t *testing.T) {
-	if _, err := ReadBody(resp(200, "abcdef"), 5); err == nil || !strings.Contains(err.Error(), "exceeds") {
+	if _, err := ReadBody(resp(200, "abcdef"), 5); !errors.Is(err, ErrResponseTooLarge) {
 		t.Fatalf("err = %v", err)
 	}
 	if _, err := ReadBody(resp(200, "abcde"), 5); err != nil {
@@ -98,7 +98,19 @@ func TestFetchAccessToken_TooLarge(t *testing.T) {
 	}))
 	defer server.Close()
 	_, err := FetchAccessToken(context.Background(), AppCredential{Host: server.URL, AppID: "wx", Secret: "s"}, server.Client())
-	if err == nil || !strings.Contains(err.Error(), "exceeds") {
+	if !errors.Is(err, ErrResponseTooLarge) {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestLimitBody_FailsInsteadOfTruncating(t *testing.T) {
+	rc := LimitBody(io.NopCloser(strings.NewReader("abcdefgh")), 5)
+	got, err := io.ReadAll(rc)
+	if !errors.Is(err, ErrResponseTooLarge) {
+		t.Fatalf("oversized body must error, got %q err=%v", got, err)
+	}
+	ok, err := io.ReadAll(LimitBody(io.NopCloser(strings.NewReader("abcde")), 5))
+	if err != nil || string(ok) != "abcde" {
+		t.Fatalf("exact limit: %q %v", ok, err)
 	}
 }

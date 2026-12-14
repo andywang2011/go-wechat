@@ -8,7 +8,7 @@
 //
 // Subpackages:
 //
-//   - common: shared access_token fetch and AccessTokenProvider contract
+//   - common: shared access_token fetch, response-size limits, error types
 //   - lbs: Tencent Location Service (geocoding)
 //   - login: WeChat Mini Program login (code2Session, checkSession, resetSession)
 //   - user: WeChat Mini Program user info (phone number, etc.)

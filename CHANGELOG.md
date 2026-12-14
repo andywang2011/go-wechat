@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+### Removed
+
+- `common.AccessTokenProvider`: nothing in the SDK or in the applications ever called it. Subpackage APIs take `access_token` as a plain argument; cache `common.FetchAccessToken` results in your application.
+
+### Fixed
+
+- `pay`: responses decoded by the WeChat Pay SDK were wrapped in a plain `io.LimitReader`, so a body over 4 MiB was cut off silently and decoded as if complete. They now fail with `common.ErrResponseTooLarge` through the new `common.LimitBody`.
+
+### Added
+
+- `common.ErrResponseTooLarge` (also returned, wrapped, by `ReadBody`) and `common.LimitBody`. A successful response is never truncated: it is read completely or the call fails. Only the text of a non-2xx `HTTPStatusError` keeps the first 512 bytes of the body.
+
+### Changed
+
+- `pay` types: `NativeResult`, `H5Result`, `APPResult`, `CombinePrepayResult` are now `PrepayNative`, `PrepayH5`, `PrepayAPP`, `PrepayCombine` (parts of `PrepayResp`; the `*Result` suffix clashed with the `*Req`/`*Resp` rule). **Breaking.**
+- `pay` internals regrouped by feature (`adapter.go` and the grab-bag `convert.go` are gone); see the file layout in `pay/doc.go`. No behaviour change.
+
 ### Changed (breaking, renamed for a uniform `*Req` / `*Resp` convention)
 
 Every third-party API method now takes `XxxReq` and returns `*XxxResp`:

@@ -1,5 +1,6 @@
 // Package common provides shared types and helpers for WeChat Open Platform SDKs.
 //
-// Token caching (memory, Redis) belongs in the application layer; implement
-// AccessTokenProvider in your app and pass access_token into subpackage APIs.
+// FetchAccessToken makes one stateless call. Token caching (memory, Redis)
+// belongs in the application layer: cache the result and pass access_token
+// into the subpackage APIs, which take it as a plain argument.
 package common

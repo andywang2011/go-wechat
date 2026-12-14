@@ -4,6 +4,10 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
+
+	"github.com/wechatpay-apiv3/wechatpay-go/core"
+	"github.com/wechatpay-apiv3/wechatpay-go/services/refunddomestic"
 )
 
 // RefundAmount is the refund amount block for Create refund.
@@ -94,4 +98,82 @@ func (c *Client) QueryRefund(ctx context.Context, req QueryRefundReq) (*RefundRe
 		return nil, err
 	}
 	return c.gw.queryRefund(ctx, req, c.cfg)
+}
+
+func (g *sdkGateway) refund(ctx context.Context, req RefundReq, cfg Config) (*RefundResp, error) {
+	resp, _, err := g.svc.refund.Create(ctx, toRefundCreate(req))
+	if err != nil {
+		return nil, err
+	}
+	return fromRefund(resp), nil
+}
+
+func (g *sdkGateway) queryRefund(ctx context.Context, req QueryRefundReq, cfg Config) (*RefundResp, error) {
+	resp, _, err := g.svc.refund.QueryByOutRefundNo(ctx, refunddomestic.QueryByOutRefundNoRequest{
+		OutRefundNo: core.String(req.OutRefundNo),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return fromRefund(resp), nil
+}
+
+func toRefundCreate(req RefundReq) refunddomestic.CreateRequest {
+	cur := req.Amount.Currency
+	if cur == "" {
+		cur = "CNY"
+	}
+	out := refunddomestic.CreateRequest{
+		OutRefundNo: core.String(req.OutRefundNo),
+		Amount: &refunddomestic.AmountReq{
+			Refund:   core.Int64(req.Amount.Refund),
+			Total:    core.Int64(req.Amount.Total),
+			Currency: core.String(cur),
+		},
+	}
+	if req.OutTradeNo != "" {
+		out.OutTradeNo = core.String(req.OutTradeNo)
+	}
+	if req.Reason != "" {
+		out.Reason = core.String(req.Reason)
+	}
+	if req.NotifyURL != "" {
+		out.NotifyUrl = core.String(req.NotifyURL)
+	}
+	return out
+}
+
+func fromRefund(r *refunddomestic.Refund) *RefundResp {
+	if r == nil {
+		return nil
+	}
+	out := &RefundResp{
+		RefundID:            deref(r.RefundId),
+		OutRefundNo:         deref(r.OutRefundNo),
+		TransactionID:       deref(r.TransactionId),
+		OutTradeNo:          deref(r.OutTradeNo),
+		UserReceivedAccount: deref(r.UserReceivedAccount),
+		Status:              refundStatusString(r.Status),
+	}
+	if r.SuccessTime != nil {
+		out.SuccessTime = r.SuccessTime.Format(time.RFC3339)
+	}
+	if r.CreateTime != nil {
+		out.CreateTime = r.CreateTime.Format(time.RFC3339)
+	}
+	if r.Amount != nil {
+		out.Amount = &RefundAmount{
+			Total:    derefInt(r.Amount.Total),
+			Refund:   derefInt(r.Amount.Refund),
+			Currency: deref(r.Amount.Currency),
+		}
+	}
+	return out
+}
+
+func refundStatusString(s *refunddomestic.Status) string {
+	if s == nil {
+		return ""
+	}
+	return string(*s)
 }

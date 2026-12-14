@@ -22,18 +22,18 @@ go doc ./common ./pay
 
 | 子包 | 入口 / 能力 |
 |---|---|
-| `common` | `AccessTokenProvider` 契约、`FetchAccessToken`；`HTTPStatusError`、`ReadBody`（响应体上限） |
+| `common` | `FetchAccessToken`（无状态，缓存在应用层）；`HTTPStatusError`、`ReadBody`（响应体上限） |
 | `login` | `NewClient(ConfigProvider)` → `Jscode2session` / `CheckSession` / `ResetUserSessionKey` |
 | `user` | `NewClient` → 小程序用户信息（如 `GetPhoneNumber`） |
 | `qrcode` | `NewClient` → 小程序码、URL Scheme / Link、Short Link |
 | `subscribe` | `NewClient` → 订阅消息发送；共享小程序 `ConfigProvider` |
 | `lbs` | `NewClient(cfg) (API, error)` → 腾讯位置服务（地理编码等） |
-| `pay` | `NewClient(cfg) (API, error)` → 微信支付 API v3（预下单、查单、退款、通知）；商户证书签名，不走 `access_token` |
+| `pay`（嵌套 module） | `NewClient(cfg) (API, error)` → 微信支付 API v3（预下单、查单、退款、通知）；商户证书签名，不走 `access_token` |
 | `coupon` | `NewClient` → 卡券相关（保留/扩展中） |
 
 测试钩子：多数子包提供 `NewClientWithDoer` / `NewClientWithGateway`，便于 `httptest` 注入 HTTP。
 
-边界：**SDK 层无业务编排**；`access_token` 缓存（内存/Redis）在应用层实现 `AccessTokenProvider` 后注入各 API。
+边界：**SDK 层无业务编排**；`access_token` 缓存（内存/Redis）由应用层自行缓存，各子包 API 直接接收 `access_token` 字符串。
 
 ## 设计约束（根与各子包 doc.go 为事实源）
 

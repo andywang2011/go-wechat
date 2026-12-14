@@ -3,7 +3,13 @@ package pay
 import (
 	"context"
 	"fmt"
+	"net/http"
+	neturl "net/url"
 	"strings"
+
+	"github.com/wechatpay-apiv3/wechatpay-go/core"
+	"github.com/wechatpay-apiv3/wechatpay-go/services/payments"
+	"github.com/wechatpay-apiv3/wechatpay-go/services/payments/jsapi"
 )
 
 // QueryOrderReq queries by merchant order number.
@@ -78,4 +84,84 @@ func (c *Client) CloseOrder(ctx context.Context, req CloseOrderReq) error {
 		return err
 	}
 	return c.gw.closeOrder(ctx, req, c.cfg)
+}
+
+func (g *sdkGateway) queryOrder(ctx context.Context, req QueryOrderReq, cfg Config) (*QueryOrderResp, error) {
+	if req.Kind == OrderKindCombine {
+		return g.queryCombineOrder(ctx, req, cfg)
+	}
+	sdkReq := jsapi.QueryOrderByOutTradeNoRequest{
+		OutTradeNo: core.String(req.OutTradeNo),
+		Mchid:      core.String(cfg.MchID),
+	}
+	resp, _, err := g.svc.jsapi.QueryOrderByOutTradeNo(ctx, sdkReq)
+	if err != nil {
+		return nil, err
+	}
+	return fromTransaction(resp), nil
+}
+
+func (g *sdkGateway) queryCombineOrder(ctx context.Context, req QueryOrderReq, cfg Config) (*QueryOrderResp, error) {
+	path := fmt.Sprintf("/v3/combine-transactions/out-trade-no/%s?mchid=%s",
+		neturl.PathEscape(req.OutTradeNo), neturl.QueryEscape(cfg.MchID))
+	var raw map[string]interface{}
+	if err := g.getJSON(ctx, path, &raw); err != nil {
+		return nil, err
+	}
+	return combineMapToTransaction(raw), nil
+}
+
+func combineMapToTransaction(m map[string]interface{}) *QueryOrderResp {
+	if m == nil {
+		return nil
+	}
+	out := &QueryOrderResp{}
+	if v, ok := m["combine_out_trade_no"].(string); ok {
+		out.OutTradeNo = v
+	}
+	if v, ok := m["combine_mchid"].(string); ok {
+		out.MchID = v
+	}
+	if v, ok := m["combine_appid"].(string); ok {
+		out.AppID = v
+	}
+	return out
+}
+
+func (g *sdkGateway) closeOrder(ctx context.Context, req CloseOrderReq, cfg Config) error {
+	if req.Kind == OrderKindCombine {
+		path := fmt.Sprintf("/v3/combine-transactions/out-trade-no/%s/close", neturl.PathEscape(req.OutTradeNo))
+		body := map[string]string{"combine_mchid": cfg.MchID}
+		return g.postJSON(ctx, http.MethodPost, path, body, nil)
+	}
+	_, err := g.svc.jsapi.CloseOrder(ctx, jsapi.CloseOrderRequest{
+		OutTradeNo: core.String(req.OutTradeNo),
+		Mchid:      core.String(cfg.MchID),
+	})
+	return err
+}
+
+func fromTransaction(t *payments.Transaction) *QueryOrderResp {
+	if t == nil {
+		return nil
+	}
+	out := &QueryOrderResp{
+		AppID:          deref(t.Appid),
+		MchID:          deref(t.Mchid),
+		OutTradeNo:     deref(t.OutTradeNo),
+		TransactionID:  deref(t.TransactionId),
+		TradeType:      deref(t.TradeType),
+		TradeState:     deref(t.TradeState),
+		TradeStateDesc: deref(t.TradeStateDesc),
+		Attach:         deref(t.Attach),
+		SuccessTime:    deref(t.SuccessTime),
+		BankType:       deref(t.BankType),
+	}
+	if t.Amount != nil && t.Amount.Total != nil {
+		out.Amount = &Amount{Total: *t.Amount.Total, Currency: deref(t.Amount.Currency)}
+	}
+	if t.Payer != nil {
+		out.PayerOpenID = deref(t.Payer.Openid)
+	}
+	return out
 }

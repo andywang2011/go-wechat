@@ -15,12 +15,6 @@ const (
 	AccessTokenPath = "/cgi-bin/token" //nolint:gosec // G101: an API path, not a credential
 )
 
-// AccessTokenProvider returns access_token by appkey.
-// Implementations (memory, Redis) live in the application layer.
-type AccessTokenProvider interface {
-	GetAccessToken(ctx context.Context, appkey string) (string, error)
-}
-
 // RespErr is the common WeChat API error envelope.
 type RespErr struct {
 	// Errcode is 0 on success.

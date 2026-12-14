@@ -230,49 +230,6 @@ func (b PrepayBase) validate() error {
 	return nil
 }
 
-func (r PrepayReq) validateCombine(cfg Config) error {
-	if r.Combine == nil {
-		return fmt.Errorf("pay: combine info is required for %s", r.Channel)
-	}
-	if strings.TrimSpace(r.Combine.CombineOutTradeNo) == "" {
-		return fmt.Errorf("pay: combine_out_trade_no is required")
-	}
-	if len(r.Combine.SubOrders) == 0 {
-		return fmt.Errorf("pay: at least one sub_order is required")
-	}
-	for i, sub := range r.Combine.SubOrders {
-		if strings.TrimSpace(sub.MchID) == "" {
-			return fmt.Errorf("pay: sub_orders[%d].mch_id is required", i)
-		}
-		if strings.TrimSpace(sub.Description) == "" {
-			return fmt.Errorf("pay: sub_orders[%d].description is required", i)
-		}
-		if strings.TrimSpace(sub.OutTradeNo) == "" {
-			return fmt.Errorf("pay: sub_orders[%d].out_trade_no is required", i)
-		}
-		if sub.Amount.Total <= 0 {
-			return fmt.Errorf("pay: sub_orders[%d].amount.total must be positive", i)
-		}
-	}
-	switch r.Channel {
-	case ChannelCombineJSAPI:
-		if r.Payer == nil || strings.TrimSpace(r.Payer.OpenID) == "" {
-			return fmt.Errorf("pay: payer openid is required for %s", r.Channel)
-		}
-	case ChannelCombineH5:
-		if r.Scene == nil || strings.TrimSpace(r.Scene.Type) == "" {
-			return fmt.Errorf("pay: h5 scene type is required for %s", r.Channel)
-		}
-		if _, err := payerIP(r.Scene.ClientIP); err != nil {
-			return err
-		}
-	}
-	if resolveAppID(r.Base, cfg) == "" {
-		return fmt.Errorf("pay: app_id is required")
-	}
-	return nil
-}
-
 // payerIP returns the trimmed client IP; WeChat Pay H5 needs the payer's real
 // address, so loopback and unspecified forms are refused.
 func payerIP(raw string) (string, error) {
