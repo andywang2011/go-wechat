@@ -1,7 +1,11 @@
 github.com/agiledragon/gomonkey v2.0.2+incompatible h1:eXKi9/piiC3cjJD1658mEE2o3NjkJ5vDLgYjCQu0Xlw=
 github.com/agiledragon/gomonkey v2.0.2+incompatible/go.mod h1:2NGfXu1a80LLr2cmWXGBDaHEjb1idR6+FVlX5T3D9hw=
-github.com/andywang2011/go-wechat v0.5.0 h1:9UCr7CYvFx1ohCgh3/Rj0qh95PftybaVdnjOgNyiyHg=
-github.com/andywang2011/go-wechat v0.5.0/go.mod h1:8P+UAsWkTia3oVvV4KKIqZai4BV5HOA4Svx2sjKK3sE=
+github.com/andywang2011/go-httplib v0.5.0 h1:m+SsJQQrLtMwnyiiw3kmfb0TGYAc8RQ90gDDg7W7yDo=
+github.com/andywang2011/go-httplib v0.5.0/go.mod h1:01/MWOelHmGYVyWxREjZeyKBuNXOhDVFLLZdS9OofCs=
+github.com/andywang2011/go-logging v0.6.0 h1:He7HfAEp8hIJPEn8s1wIzSRT3ZvsCqndwp43Fa39lvo=
+github.com/andywang2011/go-logging v0.6.0/go.mod h1:BniVeg/zrb0tqcbt0jNfdvS3gGARxRX8B/a5leA9g0U=
+github.com/andywang2011/go-wechat v0.6.0 h1:ZHIzhDsJlgZK20rq1mwdEIhE3UOJr6xPg9C5wQ48xJ4=
+github.com/andywang2011/go-wechat v0.6.0/go.mod h1:KP6BIRoNJomfeGfoQod4/+1sTKpcQElYM7Y3PTW4dB4=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
@@ -17,6 +21,8 @@ github.com/stretchr/testify v1.8.1/go.mod h1:w2LPCIKwWwSfY2zedu0+kehJoqGctiVI29o
 github.com/wechatpay-apiv3/wechatpay-go v0.2.21 h1:uIyMpzvcaHA33W/QPtHstccw+X52HO1gFdvVL9O6Lfs=
 github.com/wechatpay-apiv3/wechatpay-go v0.2.21/go.mod h1:A254AUBVB6R+EqQFo3yTgeh7HtyqRRtN2w9hQSOrd4Q=
 gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=
+gopkg.in/natefinch/lumberjack.v2 v2.2.1 h1:bBRl1b0OH9s/DuPhuXpNl+VtCaJXFZ5/uEFST95x9zc=
+gopkg.in/natefinch/lumberjack.v2 v2.2.1/go.mod h1:YD8tP3GAjkrDg1eZH7EGmyESg/lsYskCTPBJVb9jqSc=
 gopkg.in/yaml.v3 v3.0.0-20200313102051-9f266ea9e77c/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
 gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
 gopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
