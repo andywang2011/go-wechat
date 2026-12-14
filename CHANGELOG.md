@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-14
+
 ### Removed
 
 - `common.AccessTokenProvider`: nothing in the SDK or in the applications ever called it. Subpackage APIs take `access_token` as a plain argument; cache `common.FetchAccessToken` results in your application.
