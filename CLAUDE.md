@@ -1,56 +1,59 @@
-# go-wechat AI 开发上下文
+# go-wechat AI development context
 
-> 单一事实源（中文）。`AGENTS.md` 是指向本文件的符号链接。
-> 下列文件在上游 monorepo 里，不随本仓库发布：仓库总规则（monorepo 根 `AGENTS.md`）、建库/发布规范（`docs/GO_LIBS.md`）、职责索引（`GO_MODULES.md`）。
+> Single source of truth. `AGENTS.md` is a symlink to this file.
+> These files live in the upstream monorepo and are not published with this
+> repository: the repository-wide rules (monorepo root `AGENTS.md`), the library
+> authoring and release standard (`docs/GO_LIBS.md`), and the module index
+> (`GO_MODULES.md`).
 
-## 定位
+## Scope
 
-- 独立 module `github.com/andywang2011/go-wechat`：腾讯 / 微信多产品 SDK（**多子包**，根包 `wechat` 仅 `doc.go` 索引）。
-- 依赖 `go-httplib`（HTTP 能力）、`go-logging`（间接）；`pay` 另依赖 `wechatpay-apiv3/wechatpay-go`。
-- 消费方：demo-app-api / demo-admin-api 等需小程序登录、订阅消息、支付等能力的应用。
-- 已发布 v0.2.0；下一版规划 v0.2.1（AI 脚手架等文档变更不打断 API）。
+- Standalone module `github.com/andywang2011/go-wechat`: a Tencent and WeChat multi-product SDK. It is a **multi-package library**, and the root package `wechat` holds only the `doc.go` index.
+- Depends on `go-httplib` for HTTP and, indirectly, on `go-logging`. `pay` additionally depends on `wechatpay-apiv3/wechatpay-go`.
+- Consumers: demo-app-api, demo-admin-api and any other application needing mini-program login, subscription messages or payment.
+- `git tag` and the CHANGELOG are authoritative for versions.
 
 ## Commands
 
 ```bash
 go build ./... && go test ./...
-go doc ./login          # 按子包查 API，优先于读实现
+go doc ./login          # query the API per subpackage, in preference to reading the implementation
 go doc ./common ./pay
 ```
 
-## API 概览（详见各子包 doc.go / 根 README）
+## API overview (see each subpackage's doc.go and the root README)
 
-| 子包 | 入口 / 能力 |
+| Subpackage | Entry point / capability |
 |---|---|
-| `common` | `FetchAccessToken`（无状态，缓存在应用层）；`HTTPStatusError`、`ReadBody`（响应体上限） |
-| `login` | `NewClient(ConfigProvider)` → `Jscode2session` / `CheckSession` / `ResetUserSessionKey` |
-| `user` | `NewClient` → 小程序用户信息（如 `GetPhoneNumber`） |
-| `qrcode` | `NewClient` → 小程序码、URL Scheme / Link、Short Link |
-| `subscribe` | `NewClient` → 订阅消息发送；共享小程序 `ConfigProvider` |
-| `lbs` | `NewClient(cfg) (API, error)` → 腾讯位置服务（地理编码等） |
-| `pay`（嵌套 module） | `NewClient(cfg) (API, error)` → 微信支付 API v3（预下单、查单、退款、通知）；商户证书签名，不走 `access_token` |
-| `coupon` | `NewClient` → 卡券相关（保留/扩展中） |
+| `common` | `FetchAccessToken` (stateless; caching belongs to the application layer), `HTTPStatusError`, and `ReadBody` with its response-size limit |
+| `login` | `NewClient(ConfigProvider)` then `Jscode2session`, `CheckSession`, `ResetUserSessionKey` |
+| `user` | `NewClient` then mini-program user information, such as `GetPhoneNumber` |
+| `qrcode` | `NewClient` then mini-program codes, URL Scheme, Link and Short Link |
+| `subscribe` | `NewClient` then subscription-message sending; shares the mini-program `ConfigProvider` |
+| `lbs` | `NewClient(cfg) (API, error)` then Tencent location services, such as geocoding |
+| `pay` (nested module) | `NewClient(cfg) (API, error)` then WeChat Pay API v3 — prepay, query, refund, notification. It signs with the merchant certificate and does not use `access_token` |
+| `coupon` | `NewClient` then voucher and card features |
 
-测试钩子：多数子包提供 `NewClientWithDoer` / `NewClientWithGateway`，便于 `httptest` 注入 HTTP。
+Testing hooks: most subpackages offer `NewClientWithDoer` or `NewClientWithGateway`, so HTTP can be injected with `httptest`.
 
-边界：**SDK 层无业务编排**；`access_token` 缓存（内存/Redis）由应用层自行缓存，各子包 API 直接接收 `access_token` 字符串。
+Boundary: **the SDK layer carries no business orchestration.** `access_token` caching, whether in memory or Redis, is the application layer's job, and each subpackage's API takes the `access_token` string directly.
 
-## 设计约束（根与各子包 doc.go 为事实源）
+## Design constraints (the root and each subpackage's doc.go are the source of truth)
 
-- 凭证、Host、超时由各子包 `Config` / `ConfigProvider` **调用方注入**；无 viper、不读环境变量、无 `log.Fatal`、无包级单例。
-- `NewClient` 类构造返回 **interface（API）** 或 `(API, error)`；连接/配置错误返回 `error`，库内不 Fatal。
-- 对外 HTTP I/O 带 `context.Context`；非 2xx 先检状态码再解析 JSON（`common.HTTPStatusError`）。
-- 多子包库：子包 API 只写在该子包 `doc.go`；根 README 仅一行列出子包，不展开字段表。
+- Credentials, hosts and timeouts are **injected by the caller** through each subpackage's `Config` or `ConfigProvider`. No viper, no environment reads, no `log.Fatal`, no package-level singletons.
+- A `NewClient`-style constructor returns an **interface (`API`)** or `(API, error)`; a connection or configuration problem returns an `error`, and the library never calls Fatal.
+- Outbound HTTP I/O takes a `context.Context`. A non-2xx response has its status checked before any JSON parsing (`common.HTTPStatusError`).
+- Multi-package library: a subpackage's API is documented only in that subpackage's `doc.go`. The root README lists the subpackages one line each and does not expand the field tables.
 
-## 改库规则
-- 文件边界（详见 `docs/GO_LIBS.md` “File boundaries”）：`config.go` 放 Config/选项/校验/脱敏；`client.go` 只放 Client、`NewClient*`、`API` 接口、内部传输 helper；导出的业务方法一律放功能文件（`subscribe.go`、`session.go`、`order.go` …），不得写进 `client.go`。入参/出参类型与路径常量写在所属方法的功能文件里（方法上方），不要集中到 `types.go` / `paths.go`。
+## Rules for changing this library
 
-- 公共 API 破坏性变更 → `CHANGELOG.md` + major；行为变更（HTTP 体上限、错误分类、路径常量）→ CHANGELOG + **提醒人打 tag**；不碰应用侧 `go.mod`、不加 `replace`。
-- 改 `go-httplib` / 共享 `common` 时先 `grep` 调用方与子包测试。
-- README 仅四段（Install / Quick start / Examples / License）；Quick start 与根或子包 `example_test.go` 的 `Example*` 逐字一致。
-- 单测：`httptest` + `NewClientWithDoer`；覆盖 non2xx、体上限；`go test ./...` 通过才算完。
-- 导出标识符英文 godoc；路径常量附官方文档 URL（按需）。
+- File boundaries (see `docs/GO_LIBS.md`, "File boundaries"): `config.go` holds Config, options, validation and redaction; `client.go` holds only the Client, the `NewClient*` constructors, the `API` interface and the internal transport helpers. Exported business methods always go in a feature file (`subscribe.go`, `session.go`, `order.go` and so on) and never in `client.go`. Request and response types and path constants live in the feature file of the method that owns them, directly above it, rather than being collected into a `types.go` or `paths.go`.
+- A breaking change to the public API takes `CHANGELOG.md` plus a major version. A behaviour change — the HTTP body limit, error classification, a path constant — goes in the CHANGELOG, and then **ask the maintainer to tag**. Do not touch the application side's `go.mod` and do not add a `replace`.
+- When changing `go-httplib` or the shared `common`, grep the callers and the subpackage tests first.
+- Each README has exactly four sections (Install / Quick start / Examples / License); the Quick start stays word for word identical to the `Example*` in the root or subpackage `example_test.go`.
+- Unit tests: `httptest` plus `NewClientWithDoer`, covering non-2xx and the body limit. The work is not done until `go test ./...` passes.
+- Every exported identifier carries English godoc; a path constant mirroring an official API includes its documentation URL where useful.
 
-## 文档索引
+## Document index
 
 [doc.go](doc.go) · [README.md](README.md) · [CHANGELOG.md](CHANGELOG.md) · example_test.go · `docs/GO_LIBS.md`

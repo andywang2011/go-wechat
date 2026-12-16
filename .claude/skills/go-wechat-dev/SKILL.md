@@ -7,29 +7,30 @@ description: >-
   work).
 ---
 
-# go-wechat 库开发
+# Working on the go-wechat SDK
 
-事实以 [CLAUDE.md](../../../CLAUDE.md) 为单一事实源；通用规范见 `docs/GO_LIBS.md`。
+[CLAUDE.md](../../../CLAUDE.md) is the single source of truth; the general
+standard is `docs/GO_LIBS.md`.
 
 ## Hard rules
 
-- 多子包：动哪个能力就改对应子包 + 其子包 `doc.go`；根 `doc.go` 仅维护子包列表与全局约束。
-- Config / ConfigProvider 注入；无 viper / env / Fatal / 单例；IO 带 `context.Context`。
-- `NewClient` → interface 或 `(API, error)`；提供 `NewClientWithDoer`（或 pay 的 Gateway 钩子）供 httptest。
-- `access_token` 缓存在应用层，勿在 SDK 内藏 Redis。
-- 公共 API 破坏 → CHANGELOG + major；提醒人打 tag；不碰应用侧 go.mod。
+- Multi-package: change the subpackage that owns the capability, and that subpackage's `doc.go`. The root `doc.go` carries only the subpackage list and the global constraints.
+- Config and ConfigProvider are injected. No viper, no environment reads, no Fatal, no singletons. I/O takes a `context.Context`.
+- `NewClient` returns an interface or `(API, error)`, and offers `NewClientWithDoer` — or, for `pay`, the Gateway hook — so httptest can inject HTTP.
+- `access_token` caching belongs to the application layer; never hide a Redis dependency inside the SDK.
+- A breaking public-API change takes CHANGELOG plus a major version. Ask the maintainer to tag; do not touch the application side's `go.mod`.
 
-## 流程
+## Procedure
 
-1. 读目标子包 [doc.go](../../../doc.go) 与 `go doc ./<subpackage>`。
-2. 实现 + 单测（`httptest` + `WithDoer`；non2xx、`common.ReadBody` 边界）。
-3. 同步子包/根 `doc.go`、`example_test.go`、根 README Quick start（若变动）、`CHANGELOG.md`。
-4. `go build ./... && go test ./...`。
-5. 提醒打 tag；若改 `common` 或依赖版本，列出受影响子包。
+1. Read the target subpackage's `doc.go` and `go doc ./<subpackage>`.
+2. Implement, with unit tests using `httptest` and `WithDoer`, covering non-2xx and the `common.ReadBody` limit.
+3. Keep the subpackage and root `doc.go`, `example_test.go`, the root README Quick start if it changed, and `CHANGELOG.md` in step.
+4. Run `go build ./... && go test ./...`.
+5. Ask the maintainer to tag; if `common` or a dependency version changed, list the affected subpackages.
 
 ## Done checklist
 
-- [ ] 未在库内读环境变量或 Fatal
-- [ ] 新导出符号有英文 godoc；官方 API 路径有 Doc URL（按需）
-- [ ] non2xx / 体上限有用例覆盖
-- [ ] CHANGELOG / example 已同步；已提醒打 tag
+- [ ] No environment read and no Fatal inside the library
+- [ ] New exported symbols carry English godoc, and official API paths carry a doc URL where useful
+- [ ] non-2xx and the body limit are covered by tests
+- [ ] CHANGELOG and examples are in step, and a tag has been requested

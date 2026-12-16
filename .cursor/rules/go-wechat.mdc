@@ -1,16 +1,16 @@
 ---
-description: go-wechat 多子包 SDK 修改约定（Config 注入、httptest 钩子）
+description: Conventions for changing the go-wechat multi-package SDK (injected Config, httptest hooks)
 globs:
   - "**/*"
 ---
 
 # go-wechat
 
-事实源 [CLAUDE.md](../../CLAUDE.md)；通用规范 `docs/GO_LIBS.md`；Tier-1 摘要 `.cursor/rules/go-opensource-libs.mdc`。
+Source of truth: [CLAUDE.md](../../CLAUDE.md). General standard: `docs/GO_LIBS.md`. Tier-1 summary: `.cursor/rules/go-opensource-libs.mdc`.
 
-- 多子包：`common` `login` `user` `qrcode` `subscribe` `lbs` `pay` `coupon`；子包 API 仅以该子包 `doc.go` 为准。
-- 依赖 `go-httplib`；`pay` 另用 `wechatpay-go`；`access_token` 缓存属于应用层 `AccessTokenProvider`。
-- 约束：Config/Provider 注入、无 viper/env/Fatal/单例、ctx 贯穿、非 2xx 先检状态码（`common.HTTPStatusError`）。
-- 构造：`NewClient` → API 或 `(API, error)`；测试用 `NewClientWithDoer` / pay 的 Gateway 注入。
-- 变更：子包 doc.go → example_test → CHANGELOG → 提醒打 tag；不碰应用 go.mod、不加 replace。
-- 测试：`go test ./...`；httptest + non2xx 用例；导出标识符英文 godoc。
+- Multi-package: `common`, `login`, `user`, `qrcode`, `subscribe`, `lbs`, `pay`, `coupon`. A subpackage's API is authoritative only in that subpackage's `doc.go`.
+- Depends on `go-httplib`; `pay` also uses `wechatpay-go`. `access_token` caching belongs to the application layer's `AccessTokenProvider`.
+- Constraints: Config and Provider are injected. No viper, no environment reads, no Fatal, no singletons. A context runs through everything, and a non-2xx response has its status checked first (`common.HTTPStatusError`).
+- Construction: `NewClient` returns `API` or `(API, error)`; tests inject through `NewClientWithDoer`, or the Gateway for `pay`.
+- Change flow: the subpackage's `doc.go` → `example_test.go` → CHANGELOG → ask the maintainer to tag. Do not touch the application's `go.mod` and do not add a `replace`.
+- Tests: `go test ./...`, with httptest and a non-2xx case. Every exported identifier carries English godoc.
