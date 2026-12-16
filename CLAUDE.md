@@ -1,7 +1,7 @@
 # go-wechat AI 开发上下文
 
 > 单一事实源（中文）。`AGENTS.md` 是指向本文件的符号链接。
-> monorepo 规则见 [../AGENTS.md](../AGENTS.md)；建库/发布规范见 [../docs/GO_LIBS.md](../docs/GO_LIBS.md)；职责索引见 [../GO_MODULES.md](../GO_MODULES.md)。
+> 下列文件在上游 monorepo 里，不随本仓库发布：仓库总规则（monorepo 根 `AGENTS.md`）、建库/发布规范（`docs/GO_LIBS.md`）、职责索引（`GO_MODULES.md`）。
 
 ## 定位
 
@@ -43,7 +43,7 @@ go doc ./common ./pay
 - 多子包库：子包 API 只写在该子包 `doc.go`；根 README 仅一行列出子包，不展开字段表。
 
 ## 改库规则
-- 文件边界（详见 [../docs/GO_LIBS.md](../docs/GO_LIBS.md) “File boundaries”）：`config.go` 放 Config/选项/校验/脱敏；`client.go` 只放 Client、`NewClient*`、`API` 接口、内部传输 helper；导出的业务方法一律放功能文件（`subscribe.go`、`session.go`、`order.go` …），不得写进 `client.go`。入参/出参类型与路径常量写在所属方法的功能文件里（方法上方），不要集中到 `types.go` / `paths.go`。
+- 文件边界（详见 `docs/GO_LIBS.md` “File boundaries”）：`config.go` 放 Config/选项/校验/脱敏；`client.go` 只放 Client、`NewClient*`、`API` 接口、内部传输 helper；导出的业务方法一律放功能文件（`subscribe.go`、`session.go`、`order.go` …），不得写进 `client.go`。入参/出参类型与路径常量写在所属方法的功能文件里（方法上方），不要集中到 `types.go` / `paths.go`。
 
 - 公共 API 破坏性变更 → `CHANGELOG.md` + major；行为变更（HTTP 体上限、错误分类、路径常量）→ CHANGELOG + **提醒人打 tag**；不碰应用侧 `go.mod`、不加 `replace`。
 - 改 `go-httplib` / 共享 `common` 时先 `grep` 调用方与子包测试。
@@ -53,4 +53,4 @@ go doc ./common ./pay
 
 ## 文档索引
 
-[doc.go](doc.go) · [README.md](README.md) · [CHANGELOG.md](CHANGELOG.md) · example_test.go · [../docs/GO_LIBS.md](../docs/GO_LIBS.md)
+[doc.go](doc.go) · [README.md](README.md) · [CHANGELOG.md](CHANGELOG.md) · example_test.go · `docs/GO_LIBS.md`

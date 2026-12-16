@@ -29,6 +29,7 @@ type HTTPStatusError struct {
 	Body string
 }
 
+// Error returns the HTTP status, followed by the truncated body when there is one.
 func (e *HTTPStatusError) Error() string {
 	if e.Body == "" {
 		return fmt.Sprintf("HTTP %d", e.StatusCode)
