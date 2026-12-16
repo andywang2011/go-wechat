@@ -1,8 +1,11 @@
 # go-wechat
 
 Tencent WeChat product SDKs for Go (multi-package module).
-
 Subpackages: `common` (access_token fetch), `coupon` (reserved), `lbs` (geocoding), `login` (mini program login), `miniprogram` (shared config via `subscribe`), `pay` (WeChat Pay API v3, a separate module: `go get github.com/andywang2011/go-wechat/pay`), `qrcode` (codes and links), `subscribe` (subscribe messages), `user` (user info).
+
+[![Go Reference](https://pkg.go.dev/badge/github.com/andywang2011/go-wechat.svg)](https://pkg.go.dev/github.com/andywang2011/go-wechat)
+[![test](https://github.com/andywang2011/go-wechat/actions/workflows/test.yml/badge.svg)](https://github.com/andywang2011/go-wechat/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## Install
 
@@ -13,32 +16,28 @@ go get github.com/andywang2011/go-wechat@latest
 ## Quick start
 
 ```go
-srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != login.Jscode2sessionPath {
-		http.Error(w, "not found", http.StatusNotFound)
-		return
-	}
-	_ = json.NewEncoder(w).Encode(login.Jscode2sessionResp{
-		RespErr:    login.RespErr{Errcode: 0},
-		Openid:     "openid_demo",
-		SessionKey: "session_key_demo",
-	})
-}))
-defer srv.Close()
-
+// One client per process. The ConfigProvider is keyed by app, so a single
+// client serves several mini programs; implement the interface to read
+// credentials from your own config store.
 client := login.NewClient(login.MapConfigProvider{
-	"app1": {Host: srv.URL, AppID: "wx_appid", Secret: "app_secret"},
+	"my-app": {AppID: os.Getenv("WX_APPID"), Secret: os.Getenv("WX_SECRET")},
 })
-resp, err := client.Jscode2session(context.Background(), "app1", "js_code_from_wx_login")
+
+// Exchange the js_code the mini program obtained from wx.login().
+resp, err := client.Jscode2session(ctx, "my-app", jsCode)
 if err != nil {
-	panic(err)
+	// A non-2xx reply is a *common.HTTPStatusError; a WeChat business error
+	// carries Errcode and Errmsg.
+	return err
 }
-fmt.Println(resp.Openid)
+log.Printf("openid=%s unionid=%s", resp.Openid, resp.Unionid)
+// SessionKey is credential material: store it server-side, never return it
+// to the client.
 ```
 
 ## Examples
 
-Runnable examples are in the `example_test.go` files (login code-to-session against a local mock server, and the pay module) and render on pkg.go.dev.
+Runnable examples are the `Example*` functions in `example_test.go`; they compile and run with the test suite and render on [pkg.go.dev](https://pkg.go.dev/github.com/andywang2011/go-wechat#pkg-examples).
 
 ## License
 
