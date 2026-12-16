@@ -1,10 +1,10 @@
 # go-wechat AI development context
 
 > Single source of truth. `AGENTS.md` is a symlink to this file.
-> These files live in the upstream monorepo and are not published with this
-> repository: the repository-wide rules (monorepo root `AGENTS.md`), the library
-> authoring and release standard (`docs/GO_LIBS.md`), and the module index
-> (`GO_MODULES.md`).
+> This repository is self-contained: every rule that binds a change to it is in
+> this file, in [CONTRIBUTING.md](CONTRIBUTING.md) and in [doc.go](doc.go). The
+> monorepo this library is developed in holds a wider authoring standard and a
+> module index, but neither is published here and nothing here depends on them.
 
 ## Scope
 
@@ -47,7 +47,7 @@ Boundary: **the SDK layer carries no business orchestration.** `access_token` ca
 
 ## Rules for changing this library
 
-- File boundaries (see `docs/GO_LIBS.md`, "File boundaries"): `config.go` holds Config, options, validation and redaction; `client.go` holds only the Client, the `NewClient*` constructors, the `API` interface and the internal transport helpers. Exported business methods always go in a feature file (`subscribe.go`, `session.go`, `order.go` and so on) and never in `client.go`. Request and response types and path constants live in the feature file of the method that owns them, directly above it, rather than being collected into a `types.go` or `paths.go`.
+- File boundaries (one file, one job): `config.go` holds Config, options, validation and redaction; `client.go` holds only the Client, the `NewClient*` constructors, the `API` interface and the internal transport helpers. Exported business methods always go in a feature file (`subscribe.go`, `session.go`, `order.go` and so on) and never in `client.go`. Request and response types and path constants live in the feature file of the method that owns them, directly above it, rather than being collected into a `types.go` or `paths.go`.
 - A breaking change to the public API takes `CHANGELOG.md` plus a major version. A behaviour change — the HTTP body limit, error classification, a path constant — goes in the CHANGELOG, and then **ask the maintainer to tag**. Do not touch the application side's `go.mod` and do not add a `replace`.
 - When changing `go-httplib` or the shared `common`, grep the callers and the subpackage tests first.
 - The README has exactly four sections (Install / Quick start / Examples / License). The Quick start shows how an application actually calls the library and must contain no test scaffolding (no `httptest`, no fake server, no recorder); `example_test.go` carries the compiled proof, and the two no longer have to match word for word. Every exported identifier carries English godoc. For a multi-package library this applies to the root README and each subpackage README.
@@ -56,4 +56,4 @@ Boundary: **the SDK layer carries no business orchestration.** `access_token` ca
 
 ## Document index
 
-[doc.go](doc.go) · [README.md](README.md) · [CHANGELOG.md](CHANGELOG.md) · example_test.go · `docs/GO_LIBS.md`
+[doc.go](doc.go) · [README.md](README.md) · [CHANGELOG.md](CHANGELOG.md) · example_test.go · [CONTRIBUTING.md](CONTRIBUTING.md)

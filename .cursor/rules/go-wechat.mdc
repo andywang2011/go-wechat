@@ -6,7 +6,7 @@ globs:
 
 # go-wechat
 
-Source of truth: [CLAUDE.md](../../CLAUDE.md). General standard: `docs/GO_LIBS.md`. Tier-1 summary: `.cursor/rules/go-opensource-libs.mdc`.
+Source of truth: [CLAUDE.md](../../CLAUDE.md). Contributor rules: [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 - Multi-package: `common`, `login`, `user`, `qrcode`, `subscribe`, `lbs`, `pay`, `coupon`. A subpackage's API is authoritative only in that subpackage's `doc.go`.
 - Depends on `go-httplib`; `pay` also uses `wechatpay-go`. `access_token` caching belongs to the application layer's `AccessTokenProvider`.
