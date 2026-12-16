@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-16
+
 ### Documentation
 
 - The README Quick start now shows an application calling `Jscode2session` instead of opening with an `httptest` stub of WeChat's gateway.
