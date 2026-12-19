@@ -4,8 +4,8 @@ github.com/andywang2011/go-httplib v0.5.0 h1:m+SsJQQrLtMwnyiiw3kmfb0TGYAc8RQ90gD
 github.com/andywang2011/go-httplib v0.5.0/go.mod h1:01/MWOelHmGYVyWxREjZeyKBuNXOhDVFLLZdS9OofCs=
 github.com/andywang2011/go-logging v0.6.0 h1:He7HfAEp8hIJPEn8s1wIzSRT3ZvsCqndwp43Fa39lvo=
 github.com/andywang2011/go-logging v0.6.0/go.mod h1:BniVeg/zrb0tqcbt0jNfdvS3gGARxRX8B/a5leA9g0U=
-github.com/andywang2011/go-wechat v0.6.0 h1:ZHIzhDsJlgZK20rq1mwdEIhE3UOJr6xPg9C5wQ48xJ4=
-github.com/andywang2011/go-wechat v0.6.0/go.mod h1:KP6BIRoNJomfeGfoQod4/+1sTKpcQElYM7Y3PTW4dB4=
+github.com/andywang2011/go-wechat v0.6.1 h1:Aanw4/4NK465y4Sty3y1bpCeOr6cYck/qVVBEgFBHaw=
+github.com/andywang2011/go-wechat v0.6.1/go.mod h1:KP6BIRoNJomfeGfoQod4/+1sTKpcQElYM7Y3PTW4dB4=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
